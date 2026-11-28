@@ -131,12 +131,6 @@ function respaldoFila(nombre, producto, pct, desde, hasta, min, base){
   return { nombre: nombre, producto: producto, rate: pct / 100, desde: desde, hasta: hasta, min: min, base: base };
 }
 const PROMOS_RESPALDO = [
-  respaldoFila('Black Friday', 'Going · Proteína Chocolate 600 g', 25, '2026-11-23', '2026-11-29', 1, 'normal'),
-  respaldoFila('Black Friday', 'Skratch Labs · Bolsa 440 g Fresa Limonada', 25, '2026-11-23', '2026-11-29', 1, 'normal'),
-  respaldoFila('Black Friday', 'Skratch Labs · Bolsa 440 g Limón Lima', 25, '2026-11-23', '2026-11-29', 1, 'normal'),
-  respaldoFila('Black Friday', 'Going · Hidratante Uva (sobres)', 25, '2026-11-23', '2026-11-29', 24, 'caja'),
-  respaldoFila('Black Friday', 'Going · Hidratante Coco (sobres)', 25, '2026-11-23', '2026-11-29', 24, 'caja'),
-  respaldoFila('Black Friday', 'Going · Hidratante Pitaya (sobres)', 25, '2026-11-23', '2026-11-29', 24, 'caja'),
   respaldoFila('Cyber Monday', 'Skratch Labs · Bolsa 440 g Fresa Limonada', 50, '2026-11-30', '2026-11-30', 1, 'normal'),
   respaldoFila('Cyber Monday', 'Skratch Labs · Bolsa 440 g Limón Lima', 50, '2026-11-30', '2026-11-30', 1, 'normal'),
   respaldoFila('Cyber Monday', 'Skratch Labs · Sobres Fresa Limonada', 50, '2026-11-30', '2026-11-30', 12, 'caja'),
@@ -539,6 +533,19 @@ function initAnnounceBar(){
     el.innerHTML = emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + pct + '% OFF</strong> ' + que + ', ' + cuando;
     return;
   }
+  // Aviso previo: un evento (Cyber Monday) que empieza en los próximos 3 días se anuncia en la barra antes de que arranque.
+  const hoyAviso = todayCaracas();
+  const proximas = PROMOS.filter(function(p){ return p.nombre !== PROMO_COUPON_NAME && p.desde > hoyAviso && diasHasta(hoyAviso, p.desde) <= 3; });
+  if(proximas.length){
+    const top = proximas.reduce(function(m, p){ return p.rate > m.rate ? p : m; }, proximas[0]);
+    const d = new Date(top.desde + 'T12:00:00');
+    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const emoji = top.nombre === 'Cyber Monday' ? '💧' : '🏷️';
+    const que = top.nombre === 'Cyber Monday' ? 'en hidratación' : 'en productos seleccionados';
+    el.innerHTML = emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + Math.round(top.rate * 100) + '% OFF</strong> ' + que + ', ' + dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()];
+    return;
+  }
   if(!avisoSuscrito()){
     el.innerHTML = '🎉 Suscríbete al newsletter y obtén <strong>10% OFF</strong> &nbsp;·&nbsp; Envío gratis desde <strong>$30</strong> en Caracas';
   }
@@ -548,6 +555,7 @@ function initAnnounceBar(){
 const BCV_CACHE_KEY = 'apex_bcv_rate';
 let bcvRate = null; // Bs por $1, null hasta que se obtenga (o si falla)
 
+function diasHasta(a, b){ return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
 function todayCaracas(){
   // Solo en localhost: ?hoy=2026-11-27 simula esa fecha (y ?hoy= la quita) para ver promos con fecha antes de que lleguen.
   try {

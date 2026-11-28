@@ -88,7 +88,6 @@ export default {
     if (RECORDATORIO_CRONS.indexOf(event.cron) !== -1) ctx.waitUntil(enviarRecordatorioPedidos(env, false));
     else {
       ctx.waitUntil(sincronizarVentasGa4(env));
-      ctx.waitUntil(vigilarBlackFriday(env));
       ctx.waitUntil(sincronizarMarketing(env, false));
       ctx.waitUntil(sincronizarInstagram(env, false));
       ctx.waitUntil(completarHistorialInstagram(env));
@@ -1349,6 +1348,8 @@ async function handlePromos(request, env) {
     try { res = await fetch(env.PROMOS_CSV_URL, { signal: ctl.signal, redirect: 'follow' }); } finally { clearTimeout(timer); }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const parsed = promosDesdeCsv(await res.text());
+    // Black Friday se quitó (2026-11-28, pedido del dueño): sus filas en la hoja ya no se muestran ni se aplican.
+    parsed.promos = parsed.promos.filter(function (pr) { return pr.nombre !== 'Black Friday'; });
     promosCache = { t: Date.now(), promos: parsed.promos, descartadas: parsed.descartadas };
     headers['Cache-Control'] = 'public, max-age=60';
     return new Response(JSON.stringify({ ok: true, promos: parsed.promos, descartadas: parsed.descartadas }), { headers: headers });
