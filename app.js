@@ -2340,10 +2340,11 @@ function initCartPage(){
     });
 
     const subtotal = cartSubtotal(pricedCart);
-    // El descuento no afecta el umbral de envío gratis — se calcula sobre
-    // el subtotal real, no sobre el subtotal ya rebajado.
     const effCoupon = couponForCart(pricedCart, appliedCoupon);
     const discount = cartDiscount(pricedCart, effCoupon);
+    // Regla del dueño (2026-11-28): el envío gratis va desde $30 de lo que el cliente PAGA,
+    // ya con ofertas y el 10% del correo restados. Si el descuento lo baja de $30, paga envío.
+    const paidSubtotal = subtotal - discount;
     if(discountLabelEl) discountLabelEl.textContent = 'Descuento (' + discountLabelFor(getCart(), effCoupon) + ')';
     const deliveryCtx = getDeliveryContext();
     // shipping: número = monto fijo | null = pago a destino (MRW o Zoom, no se suma al total) | undefined = todavía no elige estado/zona
@@ -2353,7 +2354,7 @@ function initCartPage(){
     } else if(deliveryCtx.state === '' || (deliveryCtx.state === 'Miranda' && deliveryCtx.zoneText.trim() === '')){
       shipping = undefined;
     } else if(deliveryCtx.isCaracas){
-      shipping = subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING_COST;
+      shipping = paidSubtotal >= FREE_SHIPPING_AT - 0.005 ? 0 : SHIPPING_COST;
     } else {
       shipping = null; // MRW o Zoom, pago a destino
     }
@@ -2379,7 +2380,7 @@ function initCartPage(){
         shippingNoteEl.textContent = 'Tu pedido califica para envío gratis.';
         shippingNoteEl.classList.add('ok');
       } else {
-        shippingNoteEl.textContent = 'Añade ' + formatPrice(FREE_SHIPPING_AT - subtotal) + ' más y el envío es gratis.';
+        shippingNoteEl.textContent = 'Añade ' + formatPrice(FREE_SHIPPING_AT - paidSubtotal) + ' más y el envío es gratis.';
         shippingNoteEl.classList.remove('ok');
       }
     }
@@ -2724,15 +2725,15 @@ function initCheckoutButton(){
     const pricedCart = applyFamilyPricing(cart);
 
     const subtotal = cartSubtotal(pricedCart);
-    // El envío gratis se decide sobre el subtotal real (sin descuento), para
-    // que el 10% del correo no le haga perder a nadie el envío gratis.
-    let shipping = 0;
-    if(deliveryCtx.type === 'pickup') shipping = 0;
-    else if(deliveryCtx.isCaracas) shipping = subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING_COST;
-    else shipping = null; // MRW o Zoom, pago a destino
     const effCoupon = couponForCart(pricedCart, appliedCoupon);
     const discount = cartDiscount(pricedCart, effCoupon);
     const discountedSubtotal = subtotal - discount;
+    // Regla del dueño (2026-11-28): envío gratis desde $30 de lo que se PAGA (ya con ofertas y el 10% restados).
+    // La misma regla usa el panel al marcar quién paga el envío (tienda_panel_accion 'delivery').
+    let shipping = 0;
+    if(deliveryCtx.type === 'pickup') shipping = 0;
+    else if(deliveryCtx.isCaracas) shipping = discountedSubtotal >= FREE_SHIPPING_AT - 0.005 ? 0 : SHIPPING_COST;
+    else shipping = null; // MRW o Zoom, pago a destino
     const total = discountedSubtotal + (shipping || 0);
 
     // El descuento se reparte proporcionalmente en el precio unitario de
