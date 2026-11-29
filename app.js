@@ -440,7 +440,7 @@ function initOffersPage(){
   });
   document.querySelectorAll('[data-deals-section]').forEach(function(sec){ sec.hidden = !any; });
   const emptyEl = document.getElementById('ofertas-empty');
-  if(emptyEl) emptyEl.hidden = any;
+  if(emptyEl) emptyEl.hidden = any || navidadActiva();
   const grid = document.getElementById('ofertas-grid');
   if(grid) grid.hidden = !any;
   document.querySelectorAll('.deals-note').forEach(function(el){ el.hidden = !(active.bag || active.probar); });   // la nota habla del 10% de las promos con fecha
@@ -541,7 +541,7 @@ function initAnnounceBar(){
     const cuando = desde === hasta ? 'solo hoy ' + dias[d.getDay()] + ' ' + fecha : 'hasta el ' + fecha;
     const emoji = top.nombre === 'Cyber Monday' ? '💧' : '🏷️';
     const que = top.nombre === 'Cyber Monday' ? 'en hidratación' : 'en productos seleccionados';
-    msgs.push(emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + pct + '% OFF</strong> ' + que + ', ' + cuando);
+    msgs.push('<a href="ofertas.html">' + emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + pct + '% OFF</strong> ' + que + ', ' + cuando + '</a>');
   } else {
     // 2) Aviso previo: un evento (Cyber Monday) que empieza en los próximos 3 días se anuncia antes de que arranque.
     const hoy = todayCaracas();
@@ -551,34 +551,52 @@ function initAnnounceBar(){
       const d = new Date(top.desde + 'T12:00:00');
       const emoji = top.nombre === 'Cyber Monday' ? '💧' : '🏷️';
       const que = top.nombre === 'Cyber Monday' ? 'en hidratación' : 'en productos seleccionados';
-      msgs.push(emoji + ' Aprovecha tu <strong>' + top.nombre.toUpperCase() + '</strong>: ' + Math.round(top.rate * 100) + '% OFF ' + que + ', ' + dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()]);
+      msgs.push('<a href="ofertas.html">' + emoji + ' Aprovecha tu <strong>' + top.nombre.toUpperCase() + '</strong>: ' + Math.round(top.rate * 100) + '% OFF ' + que + ', ' + dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()] + '</a>');
     }
   }
   // 3) Navidad (desde NAVIDAD_DESDE)
-  if(navidadActiva()) msgs.push('🎄 <strong>NAVIDAD EN APEX</strong>: kits desde $9,99 &nbsp;·&nbsp; tú eliges los sabores');
+  if(navidadActiva()) msgs.push('<a href="navidad.html">🎄 <strong>NAVIDAD EN APEX</strong>: kits desde $9,99 · tú eliges los sabores</a>');
   // 4) Envío gratis (siempre)
   msgs.push('🚚 Envío gratis desde <strong>$30</strong> en Caracas');
   // 5) Newsletter, a quien todavía no se suscribe
   if(!avisoSuscrito()) msgs.push('🎉 Suscríbete al newsletter y obtén <strong>10% OFF</strong>');
 
-  el.innerHTML = msgs[0];
-  if(msgs.length < 2) return;
-  /* Carrusel de mensajes: cambia solo cada 5 s con un fundido. Se detiene mientras el cursor o el dedo están encima y si la pestaña no se ve.
-     Con "reducir movimiento" cambia sin fundido y más despacio. No se anuncia a los lectores de pantalla (aria-live="off"): el primer mensaje ya está en la página. */
-  el.setAttribute('aria-live', 'off');
-  const reducir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const caja = el.closest('.announce') || el;
-  let i = 0, pausaHasta = 0, encima = false;
-  caja.addEventListener('mouseenter', function(){ encima = true; });
-  caja.addEventListener('mouseleave', function(){ encima = false; });
-  caja.addEventListener('touchstart', function(){ pausaHasta = Date.now() + 8000; }, { passive: true });
-  setInterval(function(){
-    if(encima || document.hidden || Date.now() < pausaHasta) return;
-    i = (i + 1) % msgs.length;
-    if(reducir){ el.innerHTML = msgs[i]; return; }
-    el.classList.add('sale');
-    setTimeout(function(){ el.innerHTML = msgs[i]; el.classList.remove('sale'); }, 350);
-  }, reducir ? 8000 : 5000);
+  /* Franja que corre sin parar de derecha a izquierda (como la de The Feed). Los mensajes se repiten las veces que haga falta para que nunca haya un hueco y el
+     movimiento sea continuo; la copia es solo decoración (aria-hidden), el primer juego es el que leen los lectores de pantalla. Se detiene con el cursor encima
+     o con el foco en un enlace; con "reducir movimiento" no se mueve (se puede desplazar con el dedo o el teclado). Si hay un solo mensaje, queda quieto. */
+  const caja = el.closest('.announce');
+  if(!caja || msgs.length < 2){ el.innerHTML = msgs[0]; return; }
+  function juego(oculto){
+    const g = document.createElement('div');
+    g.className = 'announce-set';
+    if(oculto) g.setAttribute('aria-hidden', 'true');
+    g.innerHTML = msgs.map(function(m){ return '<span class="announce-item">' + m + '</span>'; }).join('');
+    if(oculto) g.querySelectorAll('a').forEach(function(a){ a.tabIndex = -1; });
+    return g;
+  }
+  const marco = document.createElement('div');
+  marco.className = 'announce-marquee';
+  marco.setAttribute('role', 'region');
+  marco.setAttribute('aria-label', 'Avisos de la tienda');
+  const pista = document.createElement('div');
+  pista.className = 'announce-track';
+  marco.appendChild(pista);
+  caja.replaceChildren(marco);
+  function armar(){
+    pista.textContent = '';
+    const primero = juego(false);
+    pista.appendChild(primero);
+    const w = primero.getBoundingClientRect().width;
+    if(!w) return;
+    const copias = Math.max(1, Math.ceil(window.innerWidth / w)) + 1;
+    for(let k = 0; k < copias; k++) pista.appendChild(juego(true));
+    pista.style.setProperty('--w', w + 'px');
+    pista.style.animationDuration = Math.max(12, w / 55) + 's';   // unos 55 px por segundo
+  }
+  armar();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(armar);
+  let tt = null;
+  window.addEventListener('resize', function(){ clearTimeout(tt); tt = setTimeout(armar, 200); });
 }
 
 /* ---------- Tasa BCV (Banco Central de Venezuela) ---------- */

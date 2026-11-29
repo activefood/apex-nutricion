@@ -38,7 +38,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=3">
-<link rel="stylesheet" href="styles.css?v=177">
+<link rel="stylesheet" href="styles.css?v=179">
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -175,6 +175,62 @@
       <h1 class="h-36">Hot Deals <span class="hot-emoji" aria-hidden="true">🔥</span></h1>
       <p>Kits para tu carrera, cajas de 24 con precio especial y productos con descuento por tiempo limitado.</p>
     </div>
+
+    <!-- ============ Navidad 2026 (del 29 de nov al 31 de dic): cada tarjeta lleva a su kit en navidad.html (initNavidad en app.js) ============ -->
+    <section class="deals-navidad" data-navidad-only aria-labelledby="deals-navidad-t">
+      <div class="deals-navidad-cab">
+        <p class="eyebrow">Nuevo · Navidad 2026</p>
+        <h2 class="h-28" id="deals-navidad-t">Navidad en Apex</h2>
+        <p>Kits para regalar o regalarte. Tú eliges los sabores.</p>
+      </div>
+      <div class="product-grid deals-navidad-grid">
+      <div class="product-card">
+        <a class="product-card-box" href="navidad.html#kit-hidratantes">
+          <div class="product-media">
+            <span class="tag tag--discount">Kit</span>
+            <img class="product-photo" src="assets/navidad/kit-hidratantes.webp" alt="Kit de 6 hidratantes Going" width="1000" height="1000" loading="lazy">
+          </div>
+          <div class="product-info">
+            <p class="product-brand">Going</p>
+            <h3 class="product-name">Kit de 6 hidratantes Going</h3>
+            <p class="product-stat">Tú eliges los sabores</p>
+            <div class="product-bottom"><span class="product-price">$9,99</span></div>
+          </div>
+        </a>
+        <a class="product-add-btn" href="navidad.html#kit-hidratantes">Armar mi kit</a>
+      </div>
+      <div class="product-card">
+        <a class="product-card-box" href="navidad.html#kit-geles">
+          <div class="product-media">
+            <span class="tag tag--discount">Kit</span>
+            <img class="product-photo" src="assets/navidad/kit-geles.webp" alt="Kit de 6 geles Going" width="1000" height="1000" loading="lazy">
+          </div>
+          <div class="product-info">
+            <p class="product-brand">Going</p>
+            <h3 class="product-name">Kit de 6 geles Going</h3>
+            <p class="product-stat">Tú eliges los sabores</p>
+            <div class="product-bottom"><span class="product-price">$19,99</span></div>
+          </div>
+        </a>
+        <a class="product-add-btn" href="navidad.html#kit-geles">Armar mi kit</a>
+      </div>
+      <div class="product-card">
+        <a class="product-card-box" href="navidad.html#kit-navideno">
+          <div class="product-media">
+            <span class="tag tag--discount">Navidad</span>
+            <img class="product-photo" src="assets/navidad/kit-navideno.webp" alt="Kit navideño con 9 productos y taza navideña" width="1000" height="1000" loading="lazy">
+          </div>
+          <div class="product-info">
+            <p class="product-brand">Apex Nutrición</p>
+            <h3 class="product-name">Kit navideño</h3>
+            <p class="product-stat">9 productos y taza de regalo · $39,99 sin taza</p>
+            <div class="product-bottom"><span class="product-price">$42,99</span></div>
+          </div>
+        </a>
+        <a class="product-add-btn" href="navidad.html#kit-navideno">Armar mi kit</a>
+      </div>
+      </div>
+    </section>
 
     <p class="cat-empty" id="ofertas-empty" hidden>
       <strong>Por ahora no hay ofertas activas</strong>
@@ -790,7 +846,7 @@
 
     </div>
 
-    <p class="deals-note">El código de 10% del newsletter no se suma a estas ofertas: en cada producto aplica solo el descuento mayor.</p>
+    <p class="deals-note">El 10% del newsletter no se suma a estas ofertas: en cada producto aplica solo el descuento mayor. Los kits de Navidad tienen precio fijo y tampoco llevan el 10%.</p>
 
   </div>
 </main>
@@ -841,6 +897,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=142"></script>
+<script src="app.js?v=143"></script>
 </body>
 </html>
