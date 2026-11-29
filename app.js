@@ -514,7 +514,7 @@ function discountLabelFor(cart, coupon){
    todavía no se ha suscrito al newsletter le ofrece el 10% junto al envío gratis. */
 /* Navidad 2026: los kits (navidad.html) y sus avisos salen entre estas fechas (hora de Caracas, inclusive). Mismas fechas que data-promo-from/until del banner del inicio. */
 const NAVIDAD_DESDE = '2026-11-30';
-const NAVIDAD_HASTA = '2026-12-25';
+const NAVIDAD_HASTA = '2026-12-31';
 function navidadActiva(){ const h = todayCaracas(); return h >= NAVIDAD_DESDE && h <= NAVIDAD_HASTA; }
 function initNavidad(){
   const on = navidadActiva();
