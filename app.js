@@ -440,7 +440,7 @@ function initOffersPage(){
   });
   document.querySelectorAll('[data-deals-section]').forEach(function(sec){ sec.hidden = !any; });
   const emptyEl = document.getElementById('ofertas-empty');
-  if(emptyEl) emptyEl.hidden = any || navidadActiva();
+  if(emptyEl) emptyEl.hidden = any;
   const grid = document.getElementById('ofertas-grid');
   if(grid) grid.hidden = !any;
   document.querySelectorAll('.deals-note').forEach(function(el){ el.hidden = !(active.bag || active.probar); });   // la nota habla del 10% de las promos con fecha
