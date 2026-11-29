@@ -269,7 +269,7 @@ function validateOrder(order) {
   }
   for (const item of order.items) {
     if (!item || typeof item !== 'object') return 'item inválido';
-    if (!isText(item.product, 1, 200)) return 'item.product inválido';
+    if (!isText(item.product, 1, 400)) return 'item.product inválido';
     if (!isOptionalText(item.brand, 60)) return 'item.brand inválido';
     if (!isNumberBetween(item.unitPrice, 0, 1000)) return 'item.unitPrice inválido';
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_ITEM_QUANTITY) {
@@ -584,7 +584,7 @@ function limpiarItemCarrito(i) {
   }
   const foto = typeof i.photo === 'string' ? i.photo.replace(/^https:\/\/apexnutricionve\.com\//, '') : '';
   return { name: i.name.slice(0, 160), brand: String(i.brand || '').slice(0, 60), variant: i.variant ? String(i.variant).slice(0, 300) : '',
-    photo: /^[A-Za-z0-9._~%/?=&-]{1,200}$/.test(foto) ? foto : '', unitPrice: pr, quantity: q, family: i.family ? String(i.family).slice(0, 80) : null, tiers: tiers, kit: i.kit === true };
+    photo: /^[A-Za-z0-9._~%/?=&-]{1,200}$/.test(foto) ? foto : '', unitPrice: pr, quantity: q, family: i.family ? String(i.family).slice(0, 80) : null, tiers: tiers, kit: i.kit === true, fixedPrice: i.fixedPrice === true };
 }
 
 async function guardarExtraPedido(env, oc, x) {

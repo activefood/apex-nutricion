@@ -469,6 +469,7 @@ function hasVolumeDiscount(item){
   return (item.appliedTierUnits || 0) > 1 || !!item.appliedPair;
 }
 function discountRateForItem(coupon, item){
+  if(item.fixedPrice) return 0;   // kits de Navidad: precio fijo, sin descuentos
   if(hasVolumeDiscount(item)) return promoRateForItem(item);
   return Math.max(coupon ? coupon.rate : 0, promoRateForItem(item));
 }
@@ -511,44 +512,73 @@ function discountLabelFor(cart, coupon){
 
 /* Barra negra de anuncio (arriba del header, en todas las páginas): a quien
    todavía no se ha suscrito al newsletter le ofrece el 10% junto al envío gratis. */
+/* Navidad 2026: los kits (navidad.html) y sus avisos salen entre estas fechas (hora de Caracas, inclusive). Mismas fechas que data-promo-from/until del banner del inicio. */
+const NAVIDAD_DESDE = '2026-11-30';
+const NAVIDAD_HASTA = '2026-12-25';
+function navidadActiva(){ const h = todayCaracas(); return h >= NAVIDAD_DESDE && h <= NAVIDAD_HASTA; }
+function initNavidad(){
+  const on = navidadActiva();
+  document.querySelectorAll('[data-navidad-only]').forEach(function(el){ el.hidden = !on; });
+}
+
 function initAnnounceBar(){
   const el = document.querySelector('.announce p');
   if(!el) return;
+  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const msgs = [];
+
+  // 1) Eventos con fecha que ya empezaron (Cyber Monday, etc.): la promo de mayor porcentaje (si empatan, la primera de la hoja).
   const vigentes = activePromos();
   if(vigentes.length){
-    // Una sola promo en la barra: la de mayor porcentaje (si empatan, la primera de la hoja).
     const top = vigentes.reduce(function(m, p){ return p.rate > m.rate ? p : m; }, vigentes[0]);
     const mismas = vigentes.filter(function(p){ return p.nombre === top.nombre; });
-    const rates = uniq(mismas.map(function(p){ return Math.round(p.rate * 100); }));
-    const pct = Math.max.apply(null, rates);
+    const pct = Math.max.apply(null, uniq(mismas.map(function(p){ return Math.round(p.rate * 100); })));
     const hasta = mismas.reduce(function(m, p){ return p.hasta > m ? p.hasta : m; }, mismas[0].hasta);
-    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
     const d = new Date(hasta + 'T12:00:00');
     const fecha = d.getDate() + ' de ' + meses[d.getMonth()];
     const desde = mismas.reduce(function(m, p){ return p.desde < m ? p.desde : m; }, mismas[0].desde);
     const cuando = desde === hasta ? 'solo hoy ' + dias[d.getDay()] + ' ' + fecha : 'hasta el ' + fecha;
-    const emoji = top.nombre === 'Cyber Monday' ? '💧' : (top.nombre === 'Black Friday' ? '🔥' : '🏷️');
-    const que = top.nombre === 'Cyber Monday' ? 'en hidratación' : 'en productos seleccionados';
-    el.innerHTML = emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + pct + '% OFF</strong> ' + que + ', ' + cuando;
-    return;
-  }
-  // Aviso previo: un evento (Cyber Monday) que empieza en los próximos 3 días se anuncia en la barra antes de que arranque.
-  const hoyAviso = todayCaracas();
-  const proximas = PROMOS.filter(function(p){ return p.nombre !== PROMO_COUPON_NAME && p.desde > hoyAviso && diasHasta(hoyAviso, p.desde) <= 3; });
-  if(proximas.length){
-    const top = proximas.reduce(function(m, p){ return p.rate > m.rate ? p : m; }, proximas[0]);
-    const d = new Date(top.desde + 'T12:00:00');
-    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
     const emoji = top.nombre === 'Cyber Monday' ? '💧' : '🏷️';
     const que = top.nombre === 'Cyber Monday' ? 'en hidratación' : 'en productos seleccionados';
-    el.innerHTML = emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + Math.round(top.rate * 100) + '% OFF</strong> ' + que + ', ' + dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()];
-    return;
+    msgs.push(emoji + ' <strong>' + top.nombre.toUpperCase() + ': ' + pct + '% OFF</strong> ' + que + ', ' + cuando);
+  } else {
+    // 2) Aviso previo: un evento (Cyber Monday) que empieza en los próximos 3 días se anuncia antes de que arranque.
+    const hoy = todayCaracas();
+    const proximas = PROMOS.filter(function(p){ return p.nombre !== PROMO_COUPON_NAME && p.desde > hoy && diasHasta(hoy, p.desde) <= 3; });
+    if(proximas.length){
+      const top = proximas.reduce(function(m, p){ return p.rate > m.rate ? p : m; }, proximas[0]);
+      const d = new Date(top.desde + 'T12:00:00');
+      const emoji = top.nombre === 'Cyber Monday' ? '💧' : '🏷️';
+      const que = top.nombre === 'Cyber Monday' ? 'en hidratación' : 'en productos seleccionados';
+      msgs.push(emoji + ' Aprovecha tu <strong>' + top.nombre.toUpperCase() + '</strong>: ' + Math.round(top.rate * 100) + '% OFF ' + que + ', ' + dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()]);
+    }
   }
-  if(!avisoSuscrito()){
-    el.innerHTML = '🎉 Suscríbete al newsletter y obtén <strong>10% OFF</strong> &nbsp;·&nbsp; Envío gratis desde <strong>$30</strong> en Caracas';
-  }
+  // 3) Navidad (desde NAVIDAD_DESDE)
+  if(navidadActiva()) msgs.push('🎄 <strong>NAVIDAD EN APEX</strong>: kits desde $9,99 &nbsp;·&nbsp; tú eliges los sabores');
+  // 4) Envío gratis (siempre)
+  msgs.push('🚚 Envío gratis desde <strong>$30</strong> en Caracas');
+  // 5) Newsletter, a quien todavía no se suscribe
+  if(!avisoSuscrito()) msgs.push('🎉 Suscríbete al newsletter y obtén <strong>10% OFF</strong>');
+
+  el.innerHTML = msgs[0];
+  if(msgs.length < 2) return;
+  /* Carrusel de mensajes: cambia solo cada 5 s con un fundido. Se detiene mientras el cursor o el dedo están encima y si la pestaña no se ve.
+     Con "reducir movimiento" cambia sin fundido y más despacio. No se anuncia a los lectores de pantalla (aria-live="off"): el primer mensaje ya está en la página. */
+  el.setAttribute('aria-live', 'off');
+  const reducir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const caja = el.closest('.announce') || el;
+  let i = 0, pausaHasta = 0, encima = false;
+  caja.addEventListener('mouseenter', function(){ encima = true; });
+  caja.addEventListener('mouseleave', function(){ encima = false; });
+  caja.addEventListener('touchstart', function(){ pausaHasta = Date.now() + 8000; }, { passive: true });
+  setInterval(function(){
+    if(encima || document.hidden || Date.now() < pausaHasta) return;
+    i = (i + 1) % msgs.length;
+    if(reducir){ el.innerHTML = msgs[i]; return; }
+    el.classList.add('sale');
+    setTimeout(function(){ el.innerHTML = msgs[i]; el.classList.remove('sale'); }, 350);
+  }, reducir ? 8000 : 5000);
 }
 
 /* ---------- Tasa BCV (Banco Central de Venezuela) ---------- */
@@ -770,7 +800,8 @@ function addItemToCart(item){
       // tal como está configurada en la ficha de ese producto.
       family: item.family || null,
       tiers: item.tiers || null,
-      kit: !!item.kit   // kit de Hot Deals: su detalle (variant) se manda también en el pedido
+      kit: !!item.kit,   // kit de Hot Deals: su detalle (variant) se manda también en el pedido
+      fixedPrice: !!item.fixedPrice   // kit de Navidad: precio fijo, no recibe el 10% ni otras promociones
     });
   }
   saveCart(cart);
@@ -1135,6 +1166,87 @@ function initFranjaNewsletter(){
   document.addEventListener('newsletter:ok', function(){ setTimeout(function(){ franja.hidden = true; }, 6000); });
 }
 
+/* ---------- Kits de Navidad (navidad.html) ----------
+   Tres kits de precio fijo donde el cliente elige los sabores: 6 hidratantes Going ($9,99), 6 geles Going ($19,99) y el kit navideño (9 productos; $42,99 con taza de regalo
+   o $39,99 sin ella). Cada kit va al carrito como UNA línea (kit: true, fixedPrice: true) con los sabores elegidos en "variant"; el detalle viaja también en el nombre del
+   pedido. No reciben el 10% del newsletter ni otras promociones (discountRateForItem). */
+function initKitsNavidad(){
+  document.querySelectorAll('[data-kit-nav]').forEach(function(kit){
+    const btn = kit.querySelector('[data-agregar]');
+    const contadores = Array.from(kit.querySelectorAll('[data-contador]'));
+    const unicos = Array.from(kit.querySelectorAll('[data-unico]'));
+    const taza = kit.querySelector('[data-taza]');
+    let conTaza = true;
+    const esNavideno = kit.dataset.kitId === 'navideno';
+
+    function cantidades(c){
+      return Array.from(c.querySelectorAll('[data-sabor]')).map(function(r){ return { sabor: r.dataset.sabor, n: parseInt(r.querySelector('output').textContent, 10) || 0 }; });
+    }
+    function suma(c){ return cantidades(c).reduce(function(a, x){ return a + x.n; }, 0); }
+    function precio(){ return conTaza || !kit.dataset.kitPrecioSin ? parseFloat(kit.dataset.kitPrecio) : parseFloat(kit.dataset.kitPrecioSin); }
+    function listo(){
+      return contadores.every(function(c){ return suma(c) === parseInt(c.dataset.total, 10); }) &&
+             unicos.every(function(u){ return !!u.querySelector('[aria-pressed="true"]'); });
+    }
+    function pintar(){
+      contadores.forEach(function(c){
+        const total = parseInt(c.dataset.total, 10), s = suma(c);
+        const cuenta = c.querySelector('[data-cuenta]');
+        cuenta.textContent = s === total ? '✓ ' + s + ' de ' + total + ' elegidos' : 'Llevas ' + s + ' de ' + total;
+        cuenta.classList.toggle('ok', s === total);
+        c.querySelectorAll('[data-mas]').forEach(function(b){ b.disabled = s >= total; });
+        c.querySelectorAll('[data-sabor]').forEach(function(r){ r.querySelector('[data-menos]').disabled = (parseInt(r.querySelector('output').textContent, 10) || 0) === 0; });
+      });
+      const ok = listo();
+      btn.disabled = !ok;
+      btn.textContent = ok ? 'Agregar al carrito · ' + formatPrice(precio()) : (esNavideno ? 'Elige tus sabores' : 'Elige tus 6 sabores');
+    }
+    function descripcion(c){
+      return cantidades(c).filter(function(x){ return x.n > 0; }).map(function(x){ return x.n + ' ' + x.sabor; }).join(', ');
+    }
+    kit.querySelectorAll('[data-sabor]').forEach(function(r){
+      const out = r.querySelector('output');
+      const c = r.closest('[data-contador]');
+      r.querySelector('[data-mas]').addEventListener('click', function(){ if(suma(c) < parseInt(c.dataset.total, 10)){ out.textContent = String((parseInt(out.textContent, 10) || 0) + 1); pintar(); } });
+      r.querySelector('[data-menos]').addEventListener('click', function(){ const v = parseInt(out.textContent, 10) || 0; if(v > 0){ out.textContent = String(v - 1); pintar(); } });
+    });
+    unicos.forEach(function(u){
+      u.querySelectorAll('[data-valor]').forEach(function(o){
+        o.addEventListener('click', function(){
+          u.querySelectorAll('[data-valor]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === o)); });
+          pintar();
+        });
+      });
+    });
+    if(taza){
+      const con = taza.querySelector('[data-taza-con]'), sin = taza.querySelector('[data-taza-sin]');
+      function fijar(v){ conTaza = v; con.setAttribute('aria-pressed', String(v)); sin.setAttribute('aria-pressed', String(!v)); pintar(); }
+      con.addEventListener('click', function(){ fijar(true); });
+      sin.addEventListener('click', function(){ fijar(false); });
+    }
+    btn.addEventListener('click', function(){
+      if(!listo()) return;
+      let nombre = kit.dataset.kitNombre, variant;
+      if(esNavideno){
+        nombre += conTaza ? ' con taza' : ' sin taza';
+        const partes = unicos.map(function(u){ return u.dataset.nombre + ' ' + u.querySelector('[aria-pressed="true"]').dataset.valor; });
+        const hidr = contadores[0];
+        variant = partes[0] + ' · Hidratantes Going: ' + descripcion(hidr) + ' · ' + partes.slice(1).join(' · ') + ' · Cápsula de sal SaltStick';
+      } else {
+        variant = descripcion(contadores[0]);
+      }
+      addItemToCart({ name: nombre, brand: kit.dataset.kitMarca, photo: kit.dataset.kitFoto, variant: variant, unitPrice: precio(), quantity: 1, family: null, tiers: null, kit: true, fixedPrice: true });
+      announce(nombre + ' agregado al carrito.');
+      btn.textContent = 'Agregado ✓ · Ver el carrito';
+      btn.classList.add('is-agregado');
+      btn.onclick = function(){ location.href = 'carrito.html'; };
+      setTimeout(function(){ btn.onclick = null; btn.classList.remove('is-agregado'); pintar(); }, 3200);
+      try { trackEvent('add_to_cart', { currency: 'USD', value: precio(), items: [{ item_name: nombre, item_brand: kit.dataset.kitMarca, price: precio(), quantity: 1 }] }); } catch(e){}
+    });
+    pintar();
+  });
+}
+
 /* ---------- Etiqueta "Nueva imagen" en los hidratantes de Going (empaque rediseñado) ----------
    Se pone sola en la esquina de la foto de cada tarjeta de producto y de la foto principal de la ficha cuando la imagen es de un hidratante Going.
    Un solo lugar para todas las páginas; también revisa tarjetas que se pinten después (búsqueda, filtros). */
@@ -1184,7 +1296,7 @@ function initReposicion(){
       const items = r.j.carrito.map(function(i){
         let photo = i.photo || '';
         try { if(photo) photo = new URL(photo, location.origin + '/').href; } catch(e){}
-        return { name: i.name, brand: i.brand || '', photo: photo, variant: i.variant || '', unitPrice: Number(i.unitPrice), quantity: Math.min(CART_LINE_QTY_MAX, Number(i.quantity) || 1), family: i.family || null, tiers: i.tiers || null, kit: !!i.kit };
+        return { name: i.name, brand: i.brand || '', photo: photo, variant: i.variant || '', unitPrice: Number(i.unitPrice), quantity: Math.min(CART_LINE_QTY_MAX, Number(i.quantity) || 1), family: i.family || null, tiers: i.tiers || null, kit: !!i.kit, fixedPrice: !!i.fixedPrice };
       }).filter(function(i){ return i.name && i.unitPrice > 0 && !isComingSoonItem(i) && !isOutOfStockItem(i); });
       if(!items.length) throw new Error('Los productos de tu pedido anterior no están disponibles por ahora.');
       saveCart(items);
@@ -2498,7 +2610,7 @@ function initCartPage(){
           const pricedNow = applyFamilyPricing(getCart());
           showCouponNote(pricedNow.some(isEventItem)
             ? 'Tu carrito tiene productos de ' + promoNamesFor(pricedNow).join(' y ') + ': aplica solo el ' + promoPctFor(pricedNow) + ' en esos productos. Los descuentos no se suman.'
-            : '¡Listo! 10% de descuento aplicado a tu pedido.' + (pricedNow.some(itemPromoActive) ? ' Reemplaza el 10% de ' + promoLabelForCart(getCart()) + ': no se combinan.' : ''), 'ok');
+            : '¡Listo! 10% de descuento aplicado a tu pedido.' + (pricedNow.some(function(i){ return i.fixedPrice; }) ? ' Los kits de Navidad no llevan este descuento: tienen precio fijo.' : '') + (pricedNow.some(itemPromoActive) ? ' Reemplaza el 10% de ' + promoLabelForCart(getCart()) + ': no se combinan.' : ''), 'ok');
         } else if(data && data.ok){
           appliedCoupon = null;
           showCouponNote('Este correo ya usó su descuento de 10%.', 'error');
@@ -2765,7 +2877,7 @@ function initCheckoutButton(){
       let clave = null;
       try { clave = localStorage.getItem('apex_sub'); } catch(e){}
       if(clave && /^[0-9a-f]{32}$/.test(clave)) extra.clave = clave;
-      extra.carrito = getCart().map(function(i){ return { name: i.name, brand: i.brand, variant: i.variant || '', photo: i.photo || '', unitPrice: i.unitPrice, quantity: i.quantity, family: i.family || null, tiers: i.tiers || null, kit: !!i.kit }; });
+      extra.carrito = getCart().map(function(i){ return { name: i.name, brand: i.brand, variant: i.variant || '', photo: i.photo || '', unitPrice: i.unitPrice, quantity: i.quantity, family: i.family || null, tiers: i.tiers || null, kit: !!i.kit, fixedPrice: !!i.fixedPrice }; });
       if(effCoupon) extra.descuento = true;   // el pedido lleva el 10% por dejar el correo: el Worker lo marca como usado
       orderPayload.extra = extra;
       // El pedido manda: si con el carrito guardado el envío fuera demasiado grande, se manda sin él.
@@ -3178,6 +3290,8 @@ document.addEventListener('DOMContentLoaded', function(){
   initNewsletterForms();
   initNewsletterFloat();
   initFranjaNewsletter();
+  initNavidad();
+  initKitsNavidad();
   initSeguimientoSuscriptor();
   initEtiquetaNuevaImagen();
   initAddToCartButtons();
