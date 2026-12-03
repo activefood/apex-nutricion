@@ -776,7 +776,11 @@ function isComingSoonItem(item){
 
 /* Agotado por ahora (hay existencias en otros sabores/presentaciones): no se puede agregar. */
 function isOutOfStockItem(item){
-  return /prote[ií]na en polvo vainilla\s*—\s*(600 g|sobre 30 g)/i.test(item.name || '') || (item.kit === true && /prote[ií]na vainilla 600 g/i.test(item.variant || ''));
+  const name = item.name || '';
+  return /prote[ií]na en polvo vainilla\s*—\s*(600 g|sobre 30 g)/i.test(name) ||
+    /prote[ií]na en polvo chocolate\s*—\s*sobre 30 g/i.test(name) ||
+    (item.family === '/producto-going-proteina.html' && /chocolate/i.test(name)) ||
+    (item.kit === true && /prote[ií]na vainilla 600 g/i.test(item.variant || ''));
 }
 
 function addItemToCart(item){
