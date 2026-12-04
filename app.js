@@ -556,10 +556,10 @@ function initAnnounceBar(){
   }
   // 3) Navidad (desde NAVIDAD_DESDE)
   if(navidadActiva()) msgs.push('<a href="navidad.html">🎄 <strong>NAVIDAD EN APEX</strong>: kits desde $9,99 · tú eliges los sabores</a>');
-  // 4) Envío gratis (siempre)
+  // 4) Newsletter (siempre, también para quien ya se suscribió: el dueño pidió verlo en la barra)
+  msgs.push('🎉 Obtén <strong>10% de descuento</strong> inscribiéndote a nuestro newsletter');
+  // 5) Envío gratis (siempre)
   msgs.push('🚚 Envío gratis desde <strong>$30</strong> en Caracas');
-  // 5) Newsletter, a quien todavía no se suscribe
-  if(!avisoSuscrito()) msgs.push('🎉 Suscríbete al newsletter y obtén <strong>10% OFF</strong>');
 
   /* Franja que corre sin parar de derecha a izquierda (como la de The Feed). Los mensajes se repiten las veces que haga falta para que nunca haya un hueco y el
      movimiento sea continuo; la copia es solo decoración (aria-hidden), el primer juego es el que leen los lectores de pantalla. Se detiene con el cursor encima
