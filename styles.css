@@ -3384,13 +3384,32 @@ button.pill:hover{ border-color: var(--ink); }
 .rep-cargando .cart-layout, .rep-cargando .cart-empty{ visibility: hidden; }
 
 /* ---------- Navidad 2026: banner del inicio, franja y página de kits (navidad.html) ---------- */
-.hero-slide--navidad{ border-bottom: 6px solid var(--sale); }
-.promo-media--navidad img{ width: auto; max-height: 400px; border: 4px solid #fff; box-shadow: 10px 10px 0 var(--sale); background: var(--paper-2); }
-.navidad-franja{ display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); flex-wrap: wrap; background: var(--ink); color: #fff; border-bottom: 6px solid var(--sale); border-radius: var(--r-card); padding: var(--sp-6) var(--sp-7); margin-bottom: var(--sp-4); text-decoration: none; }
+/* Navidad: banner BLANCO (el dueño no quiere negro ni rojo de fondo). Fondo blanco, texto tinta, rojo oferta en precios, letras y bordes; lima solo en el botón y la etiqueta. */
+.hero-slide--navidad{ background: #fff; color: var(--ink); border-bottom: 6px solid var(--sale); }
+.hero-slide--navidad .promo-copy .eyebrow{ color: var(--sale); }
+.hero-slide--navidad .promo-title{ color: var(--ink); }
+.hero-slide--navidad .promo-text{ color: var(--ink-3); }
+.hero-slide--navidad .bf-list{ border-top-color: var(--line); }
+.hero-slide--navidad .bf-list li{ border-bottom-color: var(--line); color: var(--ink); }
+.hero-slide--navidad .bf-prices strong{ color: var(--sale); }
+/* Banner de Navidad en grande: titular enorme en dos líneas (Navidad en tinta, en Apex en rojo) y la foto del kit navideño como protagonista, inclinada y con sombra dura roja. */
+.hero-slide--navidad .container{ grid-template-columns: .85fr 1.15fr; min-height: 540px; }
+.hero-slide--navidad .promo-copy{ max-width: 560px; }
+.hero-slide--navidad .promo-title{ font-size: clamp(64px, 7.2vw, 108px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; font-weight: 400; height: auto; white-space: normal; margin-top: var(--sp-2); }
+.hero-slide--navidad .promo-title em{ display: block; font-style: normal; color: var(--sale); }
+.hero-slide--navidad .bf-list{ margin-top: var(--sp-5); }
+.promo-media--navidad{ position: relative; height: auto; align-items: center; }
+.promo-media--navidad img{ width: 100%; max-width: 700px; max-height: none; height: auto; --giro: -2deg; border: 3px solid var(--ink); box-shadow: 12px 12px 0 var(--sale); background: #fff; }
+.nav-sello{ position: absolute; right: 2%; top: -2%; z-index: 3; transform: rotate(9deg); padding: 8px 18px 10px; background: var(--accent); color: var(--ink); border: 3px solid var(--ink); border-radius: var(--r-control); text-align: center; font-family: var(--font-head); line-height: .95; text-transform: uppercase; box-shadow: 5px 5px 0 var(--ink); }
+.nav-sello b{ display: block; font-weight: 400; font-size: 46px; letter-spacing: .02em; }
+.nav-sello small{ display: block; font: 800 18px/1.1 var(--font-body); letter-spacing: .1em; margin-top: 2px; }   /* letra del sitio: Anton no trae la Ñ */
+@media (max-width: 1024px){ .nav-sello b{ font-size: 34px; } .nav-sello small{ font-size: 14px; } .hero-slide--navidad .container{ min-height: 460px; } .hero-slide--navidad .promo-title{ font-size: clamp(48px, 8vw, 72px); } }
+@media (max-width: 640px){ .hero-slide--navidad .container{ min-height: unset; grid-template-columns: 1fr; } .hero-slide--navidad .promo-title em{ display: inline; } .hero-slide--navidad .bf-list{ margin-top: var(--sp-3); } .hero-slide--navidad .bf-list li{ padding: 6px 0; font-size: 13.5px; } .hero-slide--navidad .promo-actions{ margin-top: var(--sp-3); } .hero-slide--navidad .promo-title{ font-size: 48px; } .promo-media--navidad img{ box-shadow: 6px 6px 0 var(--sale); max-height: 100%; width: auto; max-width: 92%; } .nav-sello{ right: 0; top: -6%; padding: 4px 10px 6px; } .nav-sello b{ font-size: 24px; } .nav-sello small{ font-size: 10.5px; } }
+.navidad-franja{ display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); flex-wrap: wrap; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-bottom: 6px solid var(--sale); border-radius: var(--r-card); padding: var(--sp-6) var(--sp-7); margin-bottom: var(--sp-4); text-decoration: none; }
 .navidad-franja[hidden]{ display: none; }
-.navidad-franja .eyebrow{ color: var(--accent); }
-.navidad-franja h3{ color: #fff; }
-.navidad-franja-txt p:last-child{ margin-top: var(--sp-2); color: rgba(255,255,255,.8); }
+.navidad-franja .eyebrow{ color: var(--sale); }
+.navidad-franja h3{ color: var(--ink); }
+.navidad-franja-txt p:last-child{ margin-top: var(--sp-2); color: var(--ink-3); }
 .navidad-franja-precios{ list-style: none; display: flex; gap: var(--sp-3); flex-wrap: wrap; }
 .navidad-franja-precios li{ background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--sale); padding: var(--sp-2) var(--sp-3); display: grid; gap: 2px; }
 .navidad-franja-precios strong{ font: 400 28px/1 var(--font-head); color: var(--sale); letter-spacing: .02em; }
@@ -3398,12 +3417,11 @@ button.pill:hover{ border-color: var(--ink); }
 .navidad-franja .btn--primary{ background: var(--accent); color: var(--ink); }
 @media (max-width: 700px){ .navidad-franja{ padding: var(--sp-5); } .navidad-franja .btn{ width: 100%; } }
 
-.navidad-cab{ background: var(--ink); color: #fff; border-bottom: 6px solid var(--sale); padding: var(--sp-8) 0 var(--sp-7); }
-.navidad-cab .breadcrumbs a, .navidad-cab .breadcrumbs .current, .navidad-cab .breadcrumbs .sep{ color: rgba(255,255,255,.7); }
-.navidad-cab .eyebrow{ color: var(--accent); }
-.navidad-titulo{ font: 400 clamp(52px, 9vw, 104px)/.95 var(--font-head); text-transform: uppercase; letter-spacing: .03em; margin: var(--sp-2) 0 var(--sp-3); color: #fff; }
-.navidad-titulo em{ font-style: normal; color: var(--accent); }
-.navidad-sub{ font-size: 20px; line-height: 1.5; color: rgba(255,255,255,.85); max-width: 560px; }
+.navidad-cab{ background: #fff; color: var(--ink); border-bottom: 6px solid var(--sale); padding: var(--sp-8) 0 var(--sp-7); }
+.navidad-cab .eyebrow{ color: var(--sale); }
+.navidad-titulo{ font: 400 clamp(52px, 9vw, 104px)/.95 var(--font-head); text-transform: uppercase; letter-spacing: .03em; margin: var(--sp-2) 0 var(--sp-3); color: var(--ink); }
+.navidad-titulo em{ font-style: normal; color: var(--sale); }
+.navidad-sub{ font-size: 20px; line-height: 1.5; color: var(--ink-3); max-width: 560px; }
 .navidad-precios{ list-style: none; display: flex; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-5); }
 .navidad-precios li{ background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--sale); padding: var(--sp-2) var(--sp-4); display: flex; align-items: baseline; gap: var(--sp-2); }
 .navidad-precios strong{ font: 400 32px/1 var(--font-head); color: var(--sale); }
@@ -3414,6 +3432,7 @@ button.pill:hover{ border-color: var(--ink); }
 .kit-nav--grande{ box-shadow: 8px 8px 0 var(--sale); }
 .kit-foto{ position: relative; border-bottom: 2px solid var(--ink); background: var(--paper-2); }
 .kit-foto img{ width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+.kit-nav--grande .kit-foto img{ aspect-ratio: 25 / 16; object-fit: contain; background: #fff; }
 .kit-etq{ position: absolute; left: 12px; top: 12px; background: var(--accent); border: 2px solid var(--ink); font: 800 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; }
 .kit-etq--roja{ background: var(--sale); color: #fff; }
 .kit-cuerpo{ padding: var(--sp-5); display: grid; gap: var(--sp-3); }

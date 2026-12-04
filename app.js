@@ -787,7 +787,11 @@ function isComingSoonItem(item){
 
 /* Agotado por ahora (hay existencias en otros sabores/presentaciones): no se puede agregar. */
 function isOutOfStockItem(item){
-  return /prote[ií]na en polvo vainilla\s*—\s*(600 g|sobre 30 g)/i.test(item.name || '') || (item.kit === true && /prote[ií]na vainilla 600 g/i.test(item.variant || ''));
+  const name = item.name || '';
+  return /prote[ií]na en polvo vainilla\s*—\s*(600 g|sobre 30 g)/i.test(name) ||
+    /prote[ií]na en polvo chocolate\s*—\s*sobre 30 g/i.test(name) ||
+    (item.family === '/producto-going-proteina.html' && /chocolate/i.test(name)) ||
+    (item.kit === true && /prote[ií]na vainilla 600 g/i.test(item.variant || ''));
 }
 
 function addItemToCart(item){
@@ -1185,7 +1189,7 @@ function initFranjaNewsletter(){
 }
 
 /* ---------- Kits de Navidad (navidad.html) ----------
-   Tres kits de precio fijo donde el cliente elige los sabores: 6 hidratantes Going ($9,99), 6 geles Going ($19,99) y el kit navideño (9 productos; $42,99 con taza de regalo
+   Tres kits de precio fijo donde el cliente elige los sabores: 6 hidratantes Going ($9,99), 6 geles Going ($19,99) y el kit navideño (9 productos; $42,99 con taza
    o $39,99 sin ella). Cada kit va al carrito como UNA línea (kit: true, fixedPrice: true) con los sabores elegidos en "variant"; el detalle viaja también en el nombre del
    pedido. No reciben el 10% del newsletter ni otras promociones (discountRateForItem). */
 function initKitsNavidad(){
@@ -1238,7 +1242,7 @@ function initKitsNavidad(){
     });
     if(taza){
       const con = taza.querySelector('[data-taza-con]'), sin = taza.querySelector('[data-taza-sin]');
-      function fijar(v){ conTaza = v; con.setAttribute('aria-pressed', String(v)); sin.setAttribute('aria-pressed', String(!v)); pintar(); }
+      function fijar(v){ conTaza = v; con.setAttribute('aria-pressed', String(v)); sin.setAttribute('aria-pressed', String(!v)); const foto = kit.querySelector('[data-foto-kit]'); if(foto){ foto.src = v ? foto.dataset.fotoCon : foto.dataset.fotoSin; foto.alt = v ? foto.dataset.altCon : foto.dataset.altSin; } pintar(); }
       con.addEventListener('click', function(){ fijar(true); });
       sin.addEventListener('click', function(){ fijar(false); });
     }
