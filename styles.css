@@ -3390,7 +3390,12 @@ button.pill:hover{ border-color: var(--ink); }
 .hero-slide--navidad .promo-title{ color: var(--ink); }
 .hero-slide--navidad .promo-text{ color: var(--ink-3); }
 .hero-slide--navidad .bf-list{ border-top-color: var(--line); }
-.hero-slide--navidad .bf-list li{ border-bottom-color: var(--line); color: var(--ink); }
+.hero-slide--navidad .bf-list li{ border-bottom-color: var(--line); color: var(--ink); padding: 0; }
+/* Cada fila lleva a su kit en /navidad (ancla #kit-...): toda la fila es el enlace; al pasar el cursor el nombre se subraya y el precio se oscurece. */
+.hero-slide--navidad .bf-list a{ display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); width: 100%; padding: 9px 0; color: inherit; text-decoration: none; }
+.hero-slide--navidad .bf-list a:hover > span:first-child, .hero-slide--navidad .bf-list a:focus-visible > span:first-child{ text-decoration: underline; text-underline-offset: 3px; }
+.hero-slide--navidad .bf-list a:hover .bf-prices strong{ color: var(--ink); }
+.hero-slide--navidad .bf-list a:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
 .hero-slide--navidad .bf-prices strong{ color: var(--sale); }
 /* Banner de Navidad en grande: titular enorme en dos líneas (Navidad en tinta, en Apex en rojo) y la foto del kit navideño como protagonista, inclinada y con sombra dura roja. */
 .hero-slide--navidad .container{ grid-template-columns: .85fr 1.15fr; min-height: 540px; }
@@ -3404,7 +3409,7 @@ button.pill:hover{ border-color: var(--ink); }
 .nav-sello b{ display: block; font-weight: 400; font-size: 46px; letter-spacing: .02em; }
 .nav-sello small{ display: block; font: 800 18px/1.1 var(--font-body); letter-spacing: .1em; margin-top: 2px; }   /* letra del sitio: Anton no trae la Ñ */
 @media (max-width: 1024px){ .nav-sello b{ font-size: 34px; } .nav-sello small{ font-size: 14px; } .hero-slide--navidad .container{ min-height: 460px; } .hero-slide--navidad .promo-title{ font-size: clamp(48px, 8vw, 72px); } }
-@media (max-width: 640px){ .hero-slide--navidad .container{ min-height: unset; grid-template-columns: 1fr; } .hero-slide--navidad .promo-title em{ display: inline; } .hero-slide--navidad .bf-list{ margin-top: var(--sp-3); } .hero-slide--navidad .bf-list li{ padding: 6px 0; font-size: 13.5px; } .hero-slide--navidad .promo-actions{ margin-top: var(--sp-3); } .hero-slide--navidad .promo-title{ font-size: 48px; } .promo-media--navidad img{ box-shadow: 6px 6px 0 var(--sale); max-height: 100%; width: auto; max-width: 92%; } .nav-sello{ right: 0; top: -6%; padding: 4px 10px 6px; } .nav-sello b{ font-size: 24px; } .nav-sello small{ font-size: 10.5px; } }
+@media (max-width: 640px){ .hero-slide--navidad .container{ min-height: unset; grid-template-columns: 1fr; } .hero-slide--navidad .promo-title em{ display: inline; } .hero-slide--navidad .bf-list{ margin-top: var(--sp-3); } .hero-slide--navidad .bf-list li{ font-size: 13.5px; } .hero-slide--navidad .bf-list a{ padding: 6px 0; } .hero-slide--navidad .promo-actions{ margin-top: var(--sp-3); } .hero-slide--navidad .promo-title{ font-size: 48px; } .promo-media--navidad img{ box-shadow: 6px 6px 0 var(--sale); max-height: 100%; width: auto; max-width: 92%; } .nav-sello{ right: 0; top: -6%; padding: 4px 10px 6px; } .nav-sello b{ font-size: 24px; } .nav-sello small{ font-size: 10.5px; } }
 .navidad-franja{ display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); flex-wrap: wrap; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-bottom: 6px solid var(--sale); border-radius: var(--r-card); padding: var(--sp-6) var(--sp-7); margin-bottom: var(--sp-4); text-decoration: none; }
 .navidad-franja[hidden]{ display: none; }
 .navidad-franja .eyebrow{ color: var(--sale); }
@@ -3428,7 +3433,7 @@ button.pill:hover{ border-color: var(--ink); }
 .navidad-precios span{ font-size: 14px; font-weight: 700; }
 .navidad-kits{ padding: var(--sp-8) 0 var(--sp-9); }
 .kits-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6); align-items: start; }
-.kit-nav{ background: #fff; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; flex-direction: column; }
+.kit-nav{ scroll-margin-top: 90px; background: #fff; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; flex-direction: column; }
 .kit-nav--grande{ box-shadow: 8px 8px 0 var(--sale); }
 .kit-foto{ position: relative; border-bottom: 2px solid var(--ink); background: var(--paper-2); }
 .kit-foto img{ width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
