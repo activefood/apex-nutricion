@@ -1484,8 +1484,38 @@ function initCategoryFilters(){
     if(breadcrumbEl) breadcrumbEl.textContent = 'Catálogo completo';
   }
 
+  /* Página de búsqueda (busqueda.html?q=...): solo las tarjetas cuyo nombre, marca, sabor o categoría
+     contienen todas las palabras buscadas (sin acentos; "geles" encuentra "gel", "proteinas" encuentra "proteína"). */
+  const searchInput = document.getElementById('search-hero-input');
+  const query = searchInput ? (params.get('q') || '').trim() : '';
+  if(searchInput){
+    searchInput.value = query;
+    const headerInput = document.getElementById('search-input');
+    if(headerInput) headerInput.value = query;
+    document.title = (query ? 'Búsqueda: ' + query : 'Todos los productos') + ' | Apex Nutrición';
+  }
+  const queryWords = normalizeText(query).split(/\s+/).filter(Boolean).map(function(w){
+    return w.length > 4 ? w.replace(/(es|s)$/, '') : w;
+  });
+  function cardWords(card){
+    const cat = CATEGORY_META[card.dataset.category];
+    return normalizeText(card.textContent + ' ' + (cat ? cat.title : '') + ' ' + (card.dataset.format || '')).split(/[^a-z0-9]+/);
+  }
+  // Estricto: cada palabra buscada es el comienzo de una palabra de la tarjeta, sobrando a lo más 2 letras
+  // ("cafe" encuentra "café" pero no "cafeína"). Si así no hay nada, basta con que aparezca en cualquier parte ("choco").
+  function wordsMatch(card, loose){
+    const words = cardWords(card);
+    return queryWords.every(function(w){
+      return words.some(function(t){ return loose ? t.indexOf(w) !== -1 : t.indexOf(w) === 0 && t.length - w.length <= 2; });
+    });
+  }
+  const looseSearch = queryWords.length > 0 && !cards.some(function(c){ return wordsMatch(c, false); });
+  function queryOk(card){
+    return !queryWords.length || wordsMatch(card, looseSearch);
+  }
+
   function categoryOk(card){
-    return !meta || card.dataset.category === activeCategory;
+    return (!meta || card.dataset.category === activeCategory) && queryOk(card);
   }
 
   function matchesGroup(card, group, selectedValues){
@@ -1536,6 +1566,10 @@ function initCategoryFilters(){
     if(countEl) countEl.textContent = visibleCount;
     if(emptyEl) emptyEl.hidden = visibleCount !== 0;
     grid.hidden = visibleCount === 0;
+    const searchTitle = document.getElementById('search-title');
+    if(searchTitle) searchTitle.textContent = query
+      ? visibleCount + (visibleCount === 1 ? ' resultado' : ' resultados') + ' para «' + query + '»'
+      : 'Todos los productos';
   }
 
   updateFacetCounts();
