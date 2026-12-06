@@ -22,6 +22,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#ffffff">
 <style>img,svg{max-width:100%;display:block}html,body{overflow-x:hidden;margin:0}.mobile-nav{display:none}</style>
+<!-- Oculta las tarjetas de otras categorías antes de pintar (si no, se ven todas y luego saltan: CLS). app.js filtra igual después. -->
+<script>document.documentElement.dataset.cat = new URLSearchParams(location.search).get('cat') || '';</script>
+<style>
+html[data-cat="hidratacion"] #product-grid .product-card:not([data-category="hidratacion"]),
+html[data-cat="proteina"] #product-grid .product-card:not([data-category="proteina"]),
+html[data-cat="recuperacion"] #product-grid .product-card:not([data-category="recuperacion"]),
+html[data-cat="geles-energia"] #product-grid .product-card:not([data-category="geles-energia"]){display:none}
+</style>
 <title>Carbohidratos — Geles, gomitas, waffles y barras | Apex Nutrición</title>
 <meta name="description" content="Geles, gomitas, waffles y barras de las cinco marcas de Apex Nutrición. Filtra por cafeína, carbohidratos y sodio por porción — compara lo que ningún catálogo venezolano muestra.">
 <meta property="og:type" content="website">
