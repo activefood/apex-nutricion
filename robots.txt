@@ -7,4 +7,4 @@ Disallow: /panel/
 Disallow: /marketing.html
 Disallow: /marketing/
 
-Sitemap: https://harmonious-biscotti-0af22d.netlify.app/sitemap.xml
+Sitemap: https://apexnutricionve.com/sitemap.xml
