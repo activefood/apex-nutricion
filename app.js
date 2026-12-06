@@ -1172,7 +1172,7 @@ function initNewsletterFloat(){
   }
   let yaVisto = false;
   try { yaVisto = sessionStorage.getItem('apex_aviso_visto') === '1'; } catch(e){}
-  timer = setTimeout(mostrar, yaVisto ? 2000 : 5000);
+  timer = setTimeout(mostrar, yaVisto ? 1000 : 1500);   // antes 5 s / 2 s: el dueño lo sentía muy tardado
   if(!yaVisto) window.addEventListener('scroll', alBajar, { passive: true });
   box.querySelector('[data-aviso-cerrar]').addEventListener('click', cerrar);
   box.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrar(); });
