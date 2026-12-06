@@ -1997,6 +1997,8 @@ button.pill:hover{ border-color: var(--ink); }
   font-size: 13.5px;
   color: var(--ink-2);
 }
+/* Sin reseñas: invisible (y fuera del lector de pantalla) pero conserva su alto, para que nada salte si llegan. */
+.pdp-rating[hidden]{ visibility: hidden; }
 .pdp-rating .stars{ display: flex; gap: 2px; }
 .pdp-rating .stars svg{ width: 15px; height: 15px; color: var(--accent-text); }
 .pdp-rating .stars svg.star-empty{ color: var(--line); }
