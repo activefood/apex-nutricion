@@ -3,82 +3,7 @@
 
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-
-    if (url.pathname === '/api/submit-order') {
-      const blocked = await guardPublicApi(request, env.ORDER_LIMITER, 'submit-order');
-      return blocked || handleSubmitOrder(request, env, ctx);
-    }
-    if (url.pathname === '/api/submit-review') {
-      const blocked = await guardPublicApi(request, env.API_LIMITER, 'submit-review');
-      return blocked || handleSubmitReview(request, env);
-    }
-    if (url.pathname === '/api/get-reviews') {
-      const blocked = await guardPublicApi(request, env.API_LIMITER, 'get-reviews');
-      return blocked || handleGetReviews(request, env);
-    }
-    if (url.pathname === '/api/descuento') {
-      const blocked = await guardPublicApi(request, env.API_LIMITER, 'descuento');
-      return blocked || handleDescuento(request, env);
-    }
-    if (url.pathname === '/api/reponer') {
-      return handleReponer(request, env, url);
-    }
-    if (url.pathname === '/api/suscripcion/vista') {
-      const blocked = await guardPublicApi(request, env.API_LIMITER, 'suscripcion-vista');
-      return blocked || handleSuscripcionVista(request, env);
-    }
-    if (url.pathname === '/api/suscripcion/baja') {
-      return handleSuscripcionBaja(request, env, url);
-    }
-    if (url.pathname === '/api/newsletter' || url.pathname === '/api/suscribir') {
-      const blocked = await guardPublicApi(request, env.API_LIMITER, 'newsletter');
-      return blocked || handleNewsletter(request, env, ctx);
-    }
-    if (url.pathname === '/api/promos') {
-      return handlePromos(request, env);
-    }
-    if (url.pathname.indexOf('/api/panel/') === 0) {
-      return handlePanel(request, env, url, ctx);
-    }
-    if (url.pathname.indexOf('/api/marketing/') === 0) {
-      return handleMarketing(request, env, url);
-    }
-    if (url.pathname === '/marketing' || url.pathname === '/marketing/') {
-      return Response.redirect(new URL('/marketing.html', url).toString(), 302);
-    }
-    if (url.pathname === '/marketing.html' || url.pathname.indexOf('/marketing/') === 0) {
-      const asset = await env.ASSETS.fetch(request);
-      const headers = new Headers(asset.headers);
-      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-      return new Response(asset.body, { status: asset.status, headers: headers });
-    }
-    if (url.pathname === '/panel' || url.pathname === '/panel/') {
-      return Response.redirect(new URL('/panel.html', url).toString(), 302);
-    }
-    if (url.pathname === '/panel.html' || url.pathname.indexOf('/panel/') === 0) {
-      // El panel no se indexa (el contenido de los pedidos igual solo sale por /api/panel, con código).
-      const asset = await env.ASSETS.fetch(request);
-      const headers = new Headers(asset.headers);
-      headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-      return new Response(asset.body, { status: asset.status, headers: headers });
-    }
-    if (url.pathname === '/api/calculadora') {
-      const blocked = await guardPublicApi(request, env.API_LIMITER, 'calculadora');
-      return blocked || handleCalculadora(request, env);
-    }
-
-    // La raíz del dominio ("/") no se resuelve sola a index.html porque
-    // html_handling está en "none" (para que los links internos con .html
-    // explícito no sufran redirecciones). La resolvemos a mano acá.
-    if (url.pathname === '/') {
-      const indexUrl = new URL(request.url);
-      indexUrl.pathname = '/index.html';
-      return marcarSitioPrueba(await env.ASSETS.fetch(new Request(indexUrl, request)), env);
-    }
-
-    // Todo lo demás: archivos estáticos del sitio (HTML, CSS, JS, imágenes).
-    return marcarSitioPrueba(await env.ASSETS.fetch(request), env);
+    return conCabecerasDeSeguridad(await enrutar(request, env, ctx));
   },
 
   // Tareas programadas (solo con Supabase): el recordatorio de pedidos pendientes (lunes y viernes) y, cada hora,
@@ -96,6 +21,118 @@ export default {
     }
   }
 };
+
+
+/* ---------- Cabeceras de seguridad (todas las respuestas) ----------
+   HSTS (el navegador solo usa https, 180 días, sin subdominios), nosniff, nadie puede meter el sitio en un marco (clickjacking), referrer recortado entre sitios y
+   sin permisos de cámara, micrófono, ubicación ni pagos. La política de contenido (CSP) va en modo "solo reportar" en las páginas HTML: no bloquea nada, solo
+   deja en la consola del navegador lo que bloquearía. Se pasa a CSP real cuando no haya reportes en las páginas ni en el panel.
+   shortcut: scripts y estilos en línea siguen permitidos ('unsafe-inline') porque las páginas los usan; endurecer con hashes o nonces si se mueven a archivos. */
+const CABECERAS_SEGURIDAD = {
+  'Strict-Transport-Security': 'max-age=15552000',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+};
+const CSP_SITIO = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
+  "font-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://ve.dolarapi.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+
+function conCabecerasDeSeguridad(response) {
+  const res = new Response(response.body, response); // copia con cabeceras editables (Response.redirect las trae bloqueadas)
+  Object.keys(CABECERAS_SEGURIDAD).forEach(function (k) { res.headers.set(k, CABECERAS_SEGURIDAD[k]); });
+  if ((res.headers.get('Content-Type') || '').indexOf('text/html') === 0) res.headers.set('Content-Security-Policy-Report-Only', CSP_SITIO);
+  return res;
+}
+
+async function enrutar(request, env, ctx) {
+  const url = new URL(request.url);
+
+  if (url.pathname === '/api/submit-order') {
+    const blocked = await guardPublicApi(request, env.ORDER_LIMITER, 'submit-order');
+    return blocked || handleSubmitOrder(request, env, ctx);
+  }
+  if (url.pathname === '/api/submit-review') {
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'submit-review');
+    return blocked || handleSubmitReview(request, env);
+  }
+  if (url.pathname === '/api/get-reviews') {
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'get-reviews');
+    return blocked || handleGetReviews(request, env);
+  }
+  if (url.pathname === '/api/descuento') {
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'descuento');
+    return blocked || handleDescuento(request, env);
+  }
+  if (url.pathname === '/api/reponer') {
+    return handleReponer(request, env, url);
+  }
+  if (url.pathname === '/api/suscripcion/vista') {
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'suscripcion-vista');
+    return blocked || handleSuscripcionVista(request, env);
+  }
+  if (url.pathname === '/api/suscripcion/baja') {
+    return handleSuscripcionBaja(request, env, url);
+  }
+  if (url.pathname === '/api/newsletter' || url.pathname === '/api/suscribir') {
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'newsletter');
+    return blocked || handleNewsletter(request, env, ctx);
+  }
+  if (url.pathname === '/api/promos') {
+    return handlePromos(request, env);
+  }
+  if (url.pathname.indexOf('/api/panel/') === 0) {
+    return handlePanel(request, env, url, ctx);
+  }
+  if (url.pathname.indexOf('/api/marketing/') === 0) {
+    return handleMarketing(request, env, url);
+  }
+  if (url.pathname === '/marketing' || url.pathname === '/marketing/') {
+    return Response.redirect(new URL('/marketing.html', url).toString(), 302);
+  }
+  if (url.pathname === '/marketing.html' || url.pathname.indexOf('/marketing/') === 0) {
+    const asset = await env.ASSETS.fetch(request);
+    const headers = new Headers(asset.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return new Response(asset.body, { status: asset.status, headers: headers });
+  }
+  if (url.pathname === '/panel' || url.pathname === '/panel/') {
+    return Response.redirect(new URL('/panel.html', url).toString(), 302);
+  }
+  if (url.pathname === '/panel.html' || url.pathname.indexOf('/panel/') === 0) {
+    // El panel no se indexa (el contenido de los pedidos igual solo sale por /api/panel, con código).
+    const asset = await env.ASSETS.fetch(request);
+    const headers = new Headers(asset.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return new Response(asset.body, { status: asset.status, headers: headers });
+  }
+  if (url.pathname === '/api/calculadora') {
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'calculadora');
+    return blocked || handleCalculadora(request, env);
+  }
+
+  // La raíz del dominio ("/") no se resuelve sola a index.html porque
+  // html_handling está en "none" (para que los links internos con .html
+  // explícito no sufran redirecciones). La resolvemos a mano acá.
+  if (url.pathname === '/') {
+    const indexUrl = new URL(request.url);
+    indexUrl.pathname = '/index.html';
+    return marcarSitioPrueba(await env.ASSETS.fetch(new Request(indexUrl, request)), env);
+  }
+
+  // Todo lo demás: archivos estáticos del sitio (HTML, CSS, JS, imágenes).
+  return marcarSitioPrueba(await env.ASSETS.fetch(request), env);
+}
 
 /* ---------- Sitio de prueba (prueba.apexnutricionve.com) ----------
    Solo si el Worker tiene SITIO_PRUEBA (wrangler.prueba.jsonc): cada página
@@ -246,6 +283,12 @@ function isNumberBetween(value, min, max) {
   return typeof value === 'number' && isFinite(value) && value >= min && value <= max;
 }
 
+// Piso de precio por unidad y marca: ~45% del precio más bajo del catálogo (tope de descuento: 50% de Cyber Monday).
+// shortcut: la marca la manda el cliente y no hay catálogo en el servidor, así que solo corta precios absurdos ($0.01);
+// subir a un catálogo por producto si aparece abuso. Revisar si baja el precio base de alguna marca.
+const PRECIO_MINIMO = { GOING: 0.6, SALTSTICK: 1.5, PROBAR: 1.9, SKRATCH: 1.5, HONEYSTINGER: 1.0 };
+const PRECIO_MINIMO_GENERAL = 0.5;
+
 // Devuelve el motivo del rechazo, o null si el pedido es plausible. Los
 // topes son holgados (direcciones largas, pedidos de 24 unidades ya
 // ocurrieron): el objetivo es cortar basura y pedidos absurdos, no
@@ -272,10 +315,14 @@ function validateOrder(order) {
     if (!isText(item.product, 1, 400)) return 'item.product inválido';
     if (!isOptionalText(item.brand, 60)) return 'item.brand inválido';
     if (!isNumberBetween(item.unitPrice, 0, 1000)) return 'item.unitPrice inválido';
+    if (item.unitPrice < (PRECIO_MINIMO[String(item.brand || '').toUpperCase()] || PRECIO_MINIMO_GENERAL)) return 'item.unitPrice por debajo del mínimo';
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_ITEM_QUANTITY) {
       return 'item.quantity inválido';
     }
   }
+  // total = suma de líneas + envío: nunca menor que las líneas (el cliente no puede declarar un total más bajo).
+  const suma = order.items.reduce(function (s, i) { return s + i.unitPrice * i.quantity; }, 0);
+  if (order.total !== undefined && order.total < suma - 0.05) return 'total menor que la suma de los items';
   return null;
 }
 
@@ -1881,3 +1928,5 @@ async function handleMarketing(request, env, url) {
 
   return panelJson({ ok: false, error: 'Not found' }, 404);
 }
+
+export { validateOrder };   // para scripts/test-pedido.mjs
