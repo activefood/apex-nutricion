@@ -25,8 +25,8 @@
     "SUPABASE_URL": "https://ngbrcbweduazaoidavza.supabase.co",
     "SUPABASE_KEY": "sb_publishable_7wtBmKVZmCDBa1dgi5yLvA_bHBeG5sK",
     "PEDIDOS_BACKEND": "supabase",
-    // Avisos del newsletter por correo (el producto que vio el suscriptor). "off" = no se manda nada; pasar a "on" solo con el visto bueno del dueño.
-    "NEWSLETTER_AVISOS": "off",
+    // Avisos del newsletter por correo (el producto que vio el suscriptor). "off" = no se manda nada. "on" desde 2026-12-06 (visto bueno del dueño).
+    "NEWSLETTER_AVISOS": "on",
     // Adónde llegan las respuestas a los correos del newsletter (el dominio no tiene buzón propio). Va como "reply_to" en cada correo.
     // "+newsletter" es una marca de Gmail: llega a la misma bandeja de activefoodtradingve@gmail.com y un filtro la manda a la etiqueta "Newsletter Apex" (sin mezclarse con facturación).
     "NEWSLETTER_RESPONDER": "activefoodtradingve+newsletter@gmail.com",
