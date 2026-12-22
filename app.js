@@ -155,7 +155,7 @@ let PROMOS = (function(){
   const c = readPromosCache(PROMOS_STALE_MAX_MS);
   return c ? c.promos : PROMOS_RESPALDO;
 })();
-/* Pide las promos al Worker (como mucho cada 10 minutos). Si cambiaron, el carrito se repinta y las demás páginas se recargan una vez. */
+/* Pide las promos al Worker (como mucho cada 10 minutos). Si cambiaron, el carrito se repinta; las demás páginas se recargan una vez, solo si cambió una promo vigente hoy. */
 function refreshPromos(){
   if(readPromosCache(PROMOS_FRESH_MS)) return;
   fetch('/api/promos', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
@@ -163,8 +163,11 @@ function refreshPromos(){
     const changed = JSON.stringify(d.promos) !== JSON.stringify(PROMOS);
     try { localStorage.setItem(PROMOS_CACHE_KEY, JSON.stringify({ t: Date.now(), promos: d.promos })); } catch(e){}
     if(!changed) return;
+    const before = JSON.stringify(activePromos());
     PROMOS = d.promos;
     if(typeof window.__apexCartRerender === 'function'){ window.__apexCartRerender(); return; }
+    // Solo se recarga si cambió algo vigente hoy: recargar sin motivo borraba los filtros que el cliente acababa de marcar.
+    if(JSON.stringify(activePromos()) === before) return;
     try {
       if(sessionStorage.getItem('apex_promos_reload')) return;
       sessionStorage.setItem('apex_promos_reload', '1');
@@ -1470,6 +1473,7 @@ function initCategoryFilters(){
 
   const cards = Array.from(grid.querySelectorAll('.product-card'));
   const countEl = document.getElementById('result-count');
+  const scopeEl = document.getElementById('result-scope');
   const emptyEl = document.getElementById('cat-empty');
   const sortSelect = document.getElementById('sort-select');
   const clearBtn = document.getElementById('clear-filters');
@@ -1525,8 +1529,13 @@ function initCategoryFilters(){
     return !queryWords.length || wordsMatch(card, looseSearch);
   }
 
-  function categoryOk(card){
-    return (!meta || card.dataset.category === activeCategory) && queryOk(card);
+  /* La marca manda sobre la categoría (pedido del dueño, 2026-12-22): cada marca muestra el total de productos que tiene en
+     la tienda y, al marcarla, salen todos, aunque sean de otra categoría. Sin marca elegida solo se ve la categoría abierta. */
+  function inCategory(card){
+    return !meta || card.dataset.category === activeCategory;
+  }
+  function inScope(card, selected){
+    return queryOk(card) && ((selected.brand || []).length > 0 || inCategory(card));
   }
 
   function matchesGroup(card, group, selectedValues){
@@ -1545,14 +1554,36 @@ function initCategoryFilters(){
     return selectedValues.indexOf(card.dataset[group]) !== -1;
   }
 
-  function updateFacetCounts(){
-    const scoped = cards.filter(categoryOk);
-    document.querySelectorAll('[data-count-for]').forEach(function(span){
-      const parts = span.dataset.countFor.split(':');
-      const group = parts[0];
-      const value = parts.slice(1).join(':');
-      const count = scoped.filter(function(card){ return matchesGroup(card, group, [value]); }).length;
-      span.textContent = count;
+  const groups = ['brand', 'format', 'caffeine', 'carbs', 'sodium', 'sport', 'price'];
+
+  function matchesAll(card, selected, except){
+    return groups.every(function(g){ return g === except || matchesGroup(card, g, selected[g] || []); });
+  }
+
+  /* Números del filtro. Marca: total de la marca. Los demás: cuántos productos saldrían con esa opción y lo que ya está marcado.
+     Se esconden las opciones que no existen en lo que se está viendo y los grupos donde no queda nada que elegir. */
+  function updateFacetCounts(selected){
+    const scoped = cards.filter(function(card){ return inScope(card, selected) && matchesGroup(card, 'brand', selected.brand || []); });
+    const searchable = cards.filter(queryOk);
+    document.querySelectorAll('.filter-group').forEach(function(groupEl){
+      let shown = 0, anyChecked = false;
+      groupEl.querySelectorAll('[data-count-for]').forEach(function(span){
+        const parts = span.dataset.countFor.split(':');
+        const group = parts[0];
+        const value = parts.slice(1).join(':');
+        const row = span.closest('li');
+        const box = row.querySelector('input');
+        const base = group === 'brand' ? searchable : scoped;
+        const total = base.filter(function(card){ return matchesGroup(card, group, [value]); });
+        const results = total.filter(function(card){ return matchesAll(card, selected, group); }).length;
+        span.textContent = group === 'brand' ? total.length : results;
+        row.hidden = total.length === 0 && !box.checked;
+        box.disabled = results === 0 && !box.checked;
+        row.classList.toggle('is-off', box.disabled);
+        if(!row.hidden) shown++;
+        if(box.checked) anyChecked = true;
+      });
+      groupEl.hidden = shown < 2 && !anyChecked;
     });
   }
 
@@ -1566,15 +1597,16 @@ function initCategoryFilters(){
       }
     });
 
-    const groups = ['brand', 'format', 'caffeine', 'carbs', 'sodium', 'sport', 'price'];
     let visibleCount = 0;
     cards.forEach(function(card){
-      const match = categoryOk(card) && groups.every(function(g){ return matchesGroup(card, g, selected[g] || []); });
+      const match = inScope(card, selected) && matchesAll(card, selected);
       card.style.display = match ? '' : 'none';
       if(match) visibleCount++;
     });
 
+    updateFacetCounts(selected);
     if(countEl) countEl.textContent = visibleCount;
+    if(scopeEl) scopeEl.textContent = meta && selected.brand ? ' · toda la tienda' : '';
     if(emptyEl) emptyEl.hidden = visibleCount !== 0;
     grid.hidden = visibleCount === 0;
     const searchTitle = document.getElementById('search-title');
@@ -1582,8 +1614,6 @@ function initCategoryFilters(){
       ? visibleCount + (visibleCount === 1 ? ' resultado' : ' resultados') + ' para «' + query + '»'
       : 'Todos los productos';
   }
-
-  updateFacetCounts();
 
   /* En Hidratación, mientras dure el 10% de las bolsas, esas tarjetas van primero. */
   function promoBagFirst(){
@@ -1593,16 +1623,22 @@ function initCategoryFilters(){
     return !!card.querySelector('[data-bag-promo]');
   }
 
+  // "Destacados": el orden de la página (por marca, o la subcategoría primero), con la categoría abierta antes que el resto.
+  let featuredOrder = cards.slice();
   function applySort(){
-    const value = sortSelect.value;
+    const value = sortSelect ? sortSelect.value : 'featured';
+    if(value === 'featured'){
+      featuredOrder.filter(inCategory).concat(featuredOrder.filter(function(c){ return !inCategory(c); }))
+        .forEach(function(card){ grid.appendChild(card); });
+      return;
+    }
     const sorted = cards.slice().sort(function(a, b){
       switch(value){
         case 'price-asc': return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
         case 'price-desc': return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
         case 'rating': return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
         case 'carbs': return parseFloat(b.dataset.carbs) - parseFloat(a.dataset.carbs);
-        case 'sodium': return parseFloat(b.dataset.sodium) - parseFloat(a.dataset.sodium);
-        case 'newest': return (b.dataset.new === 'true' ? 1 : 0) - (a.dataset.new === 'true' ? 1 : 0);
+        case 'sodium': return (parseFloat(b.dataset.sodium) || 0) - (parseFloat(a.dataset.sodium) || 0);
         default:
           return (promoBagFirst() ? (isPromoBagCard(b) ? 1 : 0) - (isPromoBagCard(a) ? 1 : 0) : 0)
             || (b.dataset.bestseller === 'true' ? 1 : 0) - (a.dataset.bestseller === 'true' ? 1 : 0)
@@ -1622,6 +1658,8 @@ function initCategoryFilters(){
   }
 
   applyFilters();
+  // La regla html[data-cat] de categoria.html solo evita el parpadeo al cargar; desde aquí manda el filtro (una marca puede traer otras categorías).
+  document.documentElement.removeAttribute('data-cat');
 
   // Si el cliente entró desde un enlace de subcategoría (ej. "Geles" dentro de Geles y energía),
   // esos productos se muestran primero —intercalados por marca (Going, Honey, Going, Honey…)—
@@ -1650,14 +1688,13 @@ function initCategoryFilters(){
       });
     }
 
-    interleaved.concat(rest).forEach(function(card){ grid.appendChild(card); });
+    featuredOrder = interleaved.concat(rest);
   }
 
   if(promoBagFirst()){
-    const current = Array.from(grid.querySelectorAll('.product-card'));
-    current.filter(isPromoBagCard).concat(current.filter(function(c){ return !isPromoBagCard(c); }))
-      .forEach(function(card){ grid.appendChild(card); });
+    featuredOrder = featuredOrder.filter(isPromoBagCard).concat(featuredOrder.filter(function(c){ return !isPromoBagCard(c); }));
   }
+  applySort();
 }
 
 /* ---------- Tabla nutricional dinámica por sabor ---------- */
