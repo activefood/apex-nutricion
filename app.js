@@ -1157,7 +1157,8 @@ function initNewsletterFloat(){
   function guardar(estado, ms){ try { localStorage.setItem(KEY, JSON.stringify({ estado: estado, hasta: ms ? Date.now() + ms : 0 })); } catch(e){} }
   const prev = leer();
   if(prev && prev.estado === 'suscrito') return;   // solo suscribirse lo apaga para siempre
-  try { if(sessionStorage.getItem('apex_aviso_cerrado') === '1') return; } catch(e){}   // la × lo esconde solo durante esta visita: al volver, sale otra vez
+  let cerrado = false;
+  try { cerrado = sessionStorage.getItem('apex_aviso_cerrado') === '1'; } catch(e){}   // la × lo esconde solo durante esta visita: al volver, sale otra vez
   let visto = false, timer = null;
   function cerrar(){ try { sessionStorage.setItem('apex_aviso_cerrado', '1'); } catch(e){} box.hidden = true; }
   function mostrar(){
@@ -1172,11 +1173,21 @@ function initNewsletterFloat(){
   }
   let yaVisto = false;
   try { yaVisto = sessionStorage.getItem('apex_aviso_visto') === '1'; } catch(e){}
-  timer = setTimeout(mostrar, yaVisto ? 1000 : 1500);   // antes 5 s / 2 s: el dueño lo sentía muy tardado
-  if(!yaVisto) window.addEventListener('scroll', alBajar, { passive: true });
+  if(!cerrado) timer = setTimeout(mostrar, yaVisto ? 1000 : 1500);   // antes 5 s / 2 s: el dueño lo sentía muy tardado
+  if(!cerrado && !yaVisto) window.addEventListener('scroll', alBajar, { passive: true });
   box.querySelector('[data-aviso-cerrar]').addEventListener('click', cerrar);
   box.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrar(); });
   box.addEventListener('newsletter:ok', function(){ guardar('suscrito', 0); setTimeout(function(){ box.hidden = true; }, 6000); });
+  // Botón "Quiero mi 10%" del banner del inicio: abre el cartelito (aunque se haya cerrado con la ×) y deja listo el campo. Si ya se suscribió, el enlace sigue al carrito.
+  document.querySelectorAll('[data-abrir-newsletter]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      if(avisoSuscrito()) return;
+      e.preventDefault();
+      mostrar(); box.hidden = false;
+      const campo = box.querySelector('input[type="email"]');
+      if(campo) campo.focus();
+    });
+  });
 }
 
 /* Franja del newsletter del inicio: solo anuncia el 10% (sin campo ni botón); la suscripción se hace en el cartelito flotante. A quien ya se suscribió no se le muestra,

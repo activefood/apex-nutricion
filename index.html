@@ -41,7 +41,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=3">
-<link rel="stylesheet" href="styles.css?v=196">
+<link rel="stylesheet" href="styles.css?v=197">
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -238,6 +238,25 @@
         <div class="promo-media promo-media--navidad">
           <img src="assets/navidad/kit-navideno-taza.webp" alt="Kit navideño de Apex: 9 productos y una taza navideña" width="1000" height="640" fetchpriority="low">
           <span class="nav-sello" aria-hidden="true"><b>+ Taza</b><small>navideña</small></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Newsletter: el botón abre el cartelito de suscripción (app.js); a quien ya está suscrito lo lleva al carrito, donde el 10% se aplica solo. -->
+    <div class="hero-slide hero-slide--promo hero-slide--news" data-promo-id="newsletter-10" data-promo-name="Newsletter 10%" data-promo-slot="hero-newsletter">
+      <div class="container">
+        <div class="promo-copy">
+          <p class="eyebrow">Newsletter de Apex</p>
+          <h2 class="h-46 promo-title">10% de descuento <em>en tu primera compra</em></h2>
+          <p class="promo-text">Suscríbete a nuestro newsletter. Solo escribe tu email y tu contacto telefónico al hacer tu pedido, y el descuento se aplica solo.</p>
+          <div class="promo-actions">
+            <a class="btn btn--primary" href="carrito.html" data-abrir-newsletter data-promo-creative="boton">Quiero mi 10%</a>
+          </div>
+          <p class="news-nota">No se suma con otras promociones ni aplica a los kits de precio fijo.</p>
+        </div>
+        <div class="promo-media promo-media--news">
+          <img src="assets/banners/newsletter-corredora.webp" alt="Corredora de montaña al atardecer" width="960" height="706" fetchpriority="low">
+          <div class="news-dorsal" aria-hidden="true"><small>Apex Nutrición</small><b>10%</b><small>de descuento</small></div>
         </div>
       </div>
     </div>
@@ -1408,6 +1427,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=152"></script>
+<script src="app.js?v=153"></script>
 </body>
 </html>
