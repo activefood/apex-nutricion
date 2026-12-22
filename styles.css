@@ -3449,7 +3449,7 @@ button.pill:hover{ border-color: var(--ink); }
   .destacado{ scroll-snap-align: start; }
 }
 
-/* Banner "Cinco marcas un solo despacho" (2026-12-22): fondo tinta, frase grande y los cinco logos en fila, cada uno a su página. En celular los logos van en dos filas (3 + 2). */
+/* Banner "Cinco marcas en un solo sitio" (2026-12-22): fondo tinta, frase grande y los cinco logos en fila, cada uno a su página. En celular los logos van en dos filas (3 + 2). */
 .hero-slide--cinco{ background: var(--ink); color: #fff; border-bottom: 6px solid var(--accent); }
 .hero-slide--cinco .container{ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-content: center; justify-items: center; gap: var(--sp-7); height: 100%; box-sizing: border-box; text-align: center; }
 .cinco-titulo{ font: 400 clamp(56px, 6.6vw, 96px)/1 var(--font-head); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
