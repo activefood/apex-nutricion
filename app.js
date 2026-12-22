@@ -1283,30 +1283,46 @@ function initKitsNavidad(){
   });
 }
 
-/* ---------- Etiqueta "Nueva imagen" en los hidratantes de Going (empaque rediseñado) ----------
-   Se pone sola en la esquina de la foto de cada tarjeta de producto y de la foto principal de la ficha cuando la imagen es de un hidratante Going.
-   Un solo lugar para todas las páginas; también revisa tarjetas que se pinten después (búsqueda, filtros). */
+/* ---------- Etiquetas "Nueva imagen" y "Nuevo sabor" ----------
+   Se ponen solas, según la foto, en la esquina de cada tarjeta de producto y de la foto principal de la ficha (ahí cambian con el sabor elegido).
+   Un solo lugar para todas las páginas; también revisa tarjetas que se pinten después (búsqueda, filtros).
+   - Nueva imagen: hidratantes y barras Endurance de Going (empaque rediseñado).
+   - Nuevo sabor: barra Cookie Dough de Probar. */
+const ETIQUETAS_FOTO = [
+  { re: /assets\/going\/(hidratante-(sobre-)?(uva|coco|pitaya)|barra-(chocolate-mani|frutos))\./, texto: 'Nueva imagen' },
+  { re: /assets\/probar\/[a-z0-9-]*cookie[a-z0-9-]*\./, texto: 'Nuevo sabor' }
+];
 function initEtiquetaNuevaImagen(){
-  const re = /assets\/going\/hidratante-(sobre-)?(uva|coco|pitaya)\./;
-  function etiqueta(){ const t = document.createElement('span'); t.className = 'tag tag--nueva-imagen'; t.textContent = 'Nueva imagen'; return t; }
+  function textoPara(img){
+    const e = ETIQUETAS_FOTO.find(function(x){ return x.re.test(img.getAttribute('src') || ''); });
+    return e ? e.texto : '';
+  }
+  function poner(caja, texto){
+    const actual = caja.querySelector('.tag--nueva-imagen');
+    if(!texto){ if(actual) actual.remove(); return; }
+    if(actual){ if(actual.textContent !== texto) actual.textContent = texto; return; }
+    const t = document.createElement('span');
+    t.className = 'tag tag--nueva-imagen';
+    t.textContent = texto;
+    caja.appendChild(t);
+  }
   function marcar(){
     document.querySelectorAll('.product-media').forEach(function(m){
       const img = m.querySelector('img.product-photo');
-      if(img && re.test(img.getAttribute('src') || '') && !m.querySelector('.tag--nueva-imagen')) m.appendChild(etiqueta());
+      if(img) poner(m, textoPara(img));
     });
     const main = document.getElementById('pdp-main-photo');
-    if(main && re.test(main.getAttribute('src') || '')){
+    if(main){
       const g = main.closest('.pdp-gallery') || main.parentNode;
-      if(g && !g.querySelector('.tag--nueva-imagen')){
-        if(getComputedStyle(g).position === 'static') g.style.position = 'relative';
-        g.appendChild(etiqueta());
-      }
+      const texto = textoPara(main);
+      if(texto && getComputedStyle(g).position === 'static') g.style.position = 'relative';
+      poner(g, texto);
     }
   }
   marcar();
   if('MutationObserver' in window){
     let espera = null;
-    new MutationObserver(function(){ clearTimeout(espera); espera = setTimeout(marcar, 150); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function(){ clearTimeout(espera); espera = setTimeout(marcar, 150); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
   }
 }
 

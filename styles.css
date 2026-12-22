@@ -580,6 +580,7 @@ button.pill:hover{ border-color: var(--ink); }
 .hero-carousel{
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* ningún banner puede ensanchar el carrusel más que la pantalla (cortaba a la derecha en celulares de 360 px) */
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
@@ -3448,6 +3449,46 @@ button.pill:hover{ border-color: var(--ink); }
   .destacado{ scroll-snap-align: start; }
 }
 
+/* Banner "Cinco marcas un solo despacho" (2026-12-22): fondo tinta, frase grande y los cinco logos en fila, cada uno a su página. En celular los logos van en dos filas (3 + 2). */
+.hero-slide--cinco{ background: var(--ink); color: #fff; border-bottom: 6px solid var(--accent); }
+.hero-slide--cinco .container{ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-content: center; justify-items: center; gap: var(--sp-7); height: 100%; box-sizing: border-box; text-align: center; }
+.cinco-titulo{ font: 400 clamp(56px, 6.6vw, 96px)/1 var(--font-head); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.cinco-titulo em{ display: block; font-style: normal; color: var(--accent); }
+.cinco-logos{ list-style: none; margin: 0; padding: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 60px); }
+.cinco-logos a{ position: relative; display: block; }
+.cinco-logos a:focus-visible{ outline: 2px solid var(--accent); outline-offset: 6px; }
+.cinco-logos img{ display: block; width: auto; height: 54px; }
+.cinco-logos img.cinco-saltstick{ height: 64px; }
+.cinco-logos img.cinco-probar{ height: 76px; }
+.cinco-logos span{ position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+@media (max-width: 1024px){
+  .hero-slide--cinco .container{ gap: var(--sp-6); }
+  .cinco-logos{ gap: 24px; }
+  .cinco-logos img{ height: 36px; }
+  .cinco-logos img.cinco-saltstick{ height: 42px; }
+  .cinco-logos img.cinco-probar{ height: 50px; }
+}
+@media (max-width: 640px){
+  .hero-slide--cinco .container{ aspect-ratio: auto; max-height: none; gap: var(--sp-6); }
+  .cinco-titulo{ font-size: clamp(34px, 11.7vw, 60px); }
+  .cinco-logos{ flex-wrap: wrap; gap: 26px 28px; }
+  .cinco-logos img{ height: 38px; }
+  .cinco-logos span{ font-size: 10px; margin-top: 4px; }
+}
+@media (max-width: 374px){
+  .hero-slide--promo .container{ grid-template-columns: minmax(0, 1fr); }
+  .hero-slide--promo .promo-media{ min-width: 0; gap: 6px; }
+  .hero-slide--promo .promo-media > img{ min-width: 0; object-fit: contain; }
+  .cinco-logos{ gap: 24px 20px; }
+  .cinco-logos img{ height: 32px; }
+  .cinco-logos img.cinco-saltstick{ height: 36px; }
+  .cinco-logos img.cinco-probar{ height: 42px; }
+}
+@media (max-width: 344px){ /* celulares muy angostos: más alto para que la foto no tape el botón, y títulos que quepan */
+  .hero-slide--promo .container{ aspect-ratio: auto; min-height: 540px; max-height: none; }
+  .hero-slide--promo .promo-title{ font-size: 27px; height: auto; white-space: normal; }
+}
+
 /* Banner de frase de Going (2026-12-22): la imagen del dueño a todo el ancho, enlazada a la página de la marca. Hasta 1240px se usa la misma foto sin la frase y la frase va en texto arriba. */
 .hero-slide--frase{ position: relative; background: #D7D4CC; }
 .frase-enlace{ position: absolute; inset: 0; display: block; color: #000; text-decoration: none; }
@@ -3484,7 +3525,7 @@ button.pill:hover{ border-color: var(--ink); }
   .hero-slide--saludo::before{ background: url("assets/navidad/saludo-luces.svg") center top / 420px 45px repeat-x, linear-gradient(180deg, rgba(20,18,15,.1) 0%, rgba(20,18,15,0) 34%, rgba(20,18,15,.8) 55%, #14120F 63%); }
   .saludo-foto{ height: 63%; }
   .saludo-txt em{ display: block; }
-  .hero-slide--saludo .container{ max-height: none; grid-template-rows: 1fr; align-items: end; justify-items: center; padding-bottom: var(--sp-6); }
+  .hero-slide--saludo .container{ aspect-ratio: auto; max-height: none; grid-template-rows: 1fr; align-items: end; justify-items: center; padding-bottom: var(--sp-6); }
   .saludo-txt{ text-align: center; }
   .saludo-txt p{ font-size: 17px; max-width: none; }
   .saludo-txt h2{ font-size: 84px; margin-top: var(--sp-2); }
