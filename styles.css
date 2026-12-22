@@ -3423,6 +3423,28 @@ button.pill:hover{ border-color: var(--ink); }
 .news-dorsal small{ display: block; font: 800 14px/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
 @media (max-width: 1024px){ .hero-slide--news .promo-title{ font-size: 38px; } .promo-media--news{ height: 300px; } .news-dorsal{ min-width: 140px; padding: 12px 14px 10px; } .news-dorsal b{ font-size: 58px; } .news-dorsal small{ font-size: 10px; letter-spacing: .08em; } }
 @media (max-width: 640px){ .promo-media--news{ height: 100%; } .promo-media--news img{ width: auto; height: 100%; max-width: 88%; box-shadow: 6px 6px 0 var(--accent); } .news-dorsal{ right: 4%; bottom: 2%; } .news-nota{ margin-top: var(--sp-2); font-size: 12px; } }
+/* Productos destacados (inicio, 2026-12-22): tarjeta blanca con borde fino que encierra también el botón, foto grande, etiqueta de oferta abajo a la izquierda, precio primero y botón de contorno. En celular la fila se desliza. */
+.destacados{ background: #fff; padding: var(--sp-7) 0; }
+.destacados-fila{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: var(--sp-5); }
+.destacado{ background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; box-sizing: border-box; }
+.destacado:hover{ box-shadow: var(--shadow-hover); }
+.destacado .product-card-box, .destacado:hover .product-card-box{ border: 0; border-radius: 6px; box-shadow: none; }
+.destacado .product-media{ background: #fff; aspect-ratio: 1.12; padding: 0; }
+.destacado .product-info{ position: relative; background: #fff; padding: var(--sp-4) 0 0; }
+.destacado .product-price{ font-size: 20px; font-weight: 700; }
+.destacado .product-price-bs{ font-size: 12px; }
+.destacado-nombre{ margin-top: var(--sp-2); font-size: 15px; line-height: 1.4; color: var(--ink); }
+.destacado-nombre strong{ font-weight: 700; }
+.destacado-oferta{ position: absolute; left: 0; bottom: 0; padding: 6px 14px; border-radius: 999px; background: var(--sale); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.destacado .product-add-btn{ min-height: 48px; background: #fff; color: var(--ink); border-radius: 10px; font-family: var(--font-body); font-size: 14px; font-weight: 600; letter-spacing: .02em; text-transform: none; }
+.destacado .product-add-btn:hover{ background: var(--ink); color: #fff; opacity: 1; }
+.destacado .product-add-btn.added{ background: var(--ok); color: #fff; }
+@media (max-width: 640px){
+  .destacados{ padding: var(--sp-6) 0; }
+  .destacados-fila{ grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(68vw, 270px); gap: 12px; margin-left: -16px; margin-right: -16px; padding: 0 16px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
+  .destacado{ scroll-snap-align: start; }
+}
+
 /* Banner de frase de Going (2026-12-22): la imagen del dueño a todo el ancho, enlazada a la página de la marca. Hasta 1240px se usa la misma foto sin la frase y la frase va en texto arriba. */
 .hero-slide--frase{ position: relative; background: #D7D4CC; }
 .frase-enlace{ position: absolute; inset: 0; display: block; color: #000; text-decoration: none; }
