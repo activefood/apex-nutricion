@@ -3408,6 +3408,30 @@ button.pill:hover{ border-color: var(--ink); }
 @media (max-width: 1024px){ .hero-slide--news .promo-title{ font-size: 38px; } .promo-media--news{ height: 300px; } .news-dorsal{ min-width: 140px; padding: 12px 14px 10px; } .news-dorsal b{ font-size: 58px; } .news-dorsal small{ font-size: 10px; letter-spacing: .08em; } }
 @media (max-width: 640px){ .promo-media--news{ height: 100%; } .promo-media--news img{ width: auto; height: 100%; max-width: 88%; box-shadow: 6px 6px 0 var(--accent); } .news-dorsal{ right: 4%; bottom: 2%; } .news-nota{ margin-top: var(--sp-2); font-size: 12px; } }
 /* Productos destacados (inicio, 2026-12-22): tarjeta blanca con borde fino que encierra también el botón, foto grande, etiqueta de oferta abajo a la izquierda, precio primero y botón de contorno. En celular la fila se desliza. */
+/* Videos de Instagram del inicio (2026-12-28) */
+.ig-videos{ background: var(--ink); color: #fff; padding: var(--sp-7) 0; }
+.ig-videos-cab{ display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.ig-videos-cab h2{ color: #fff; }
+.ig-videos-cab a{ color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.ig-videos-fila{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: var(--sp-5); }
+.ig-video{ display: block; color: #fff; text-decoration: none; }
+.ig-video-foto{ position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #2a2723; }
+.ig-video-foto img{ width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.ig-video-play{ position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--ink); }
+.ig-video-play svg{ width: 32px; height: 32px; }
+.ig-video:hover .ig-video-play{ background: #fff; }
+.ig-video-texto{ display: block; margin-top: var(--sp-3); font-size: 15px; line-height: 1.4; }
+.ig-video-texto strong{ display: block; }
+.ig-video-texto span{ color: rgba(255,255,255,.75); font-size: 14px; }
+.ig-dialogo{ width: min(420px, 94vw); height: min(760px, 90vh); padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; }
+.ig-dialogo::backdrop{ background: rgba(0,0,0,.8); }
+.ig-dialogo iframe{ display: block; width: 100%; height: calc(100% - 48px); border: 0; }
+.ig-dialogo button{ display: block; width: 100%; height: 48px; border: 0; background: var(--ink); color: #fff; font: 600 15px var(--font-body); cursor: pointer; }
+@media (max-width: 640px){
+  .ig-videos-fila{ display: flex; justify-content: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; margin-right: calc(var(--sp-4) * -1); padding-right: var(--sp-4); scrollbar-width: none; }
+  .ig-video-foto{ aspect-ratio: 9 / 16; }
+  .ig-video{ flex: 0 0 62%; scroll-snap-align: start; }
+}
 .destacados{ background: #fff; padding: var(--sp-7) 0; }
 .destacados-fila{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: var(--sp-5); }
 .destacado{ background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; box-sizing: border-box; }
