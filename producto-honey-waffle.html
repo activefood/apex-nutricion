@@ -38,7 +38,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=3">
-<link rel="stylesheet" href="styles.css?v=206">
+<link rel="stylesheet" href="styles.css?v=207">
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -62,6 +62,9 @@
 
     <nav class="main-nav" aria-label="Navegación principal">
       <ul>
+        <li class="nav-item">
+          <a href="marcas.html">MARCAS</a>
+        </li>
         <li class="nav-item has-mega">
           <button class="nav-trigger" aria-haspopup="true">HIDRATACIÓN
             <svg aria-hidden="true" class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -100,9 +103,6 @@
           </div>
         </li>
 
-        <li class="nav-item">
-          <a href="marcas.html">MARCAS</a>
-        </li>
 
         <li class="nav-item">
 
@@ -138,6 +138,7 @@
       <label for="search-input-mobile" class="visually-hidden">Buscar productos</label>
       <input id="search-input-mobile" type="search" name="q" placeholder="Buscar geles, proteína…">
     </form>
+    <a class="mobile-plain" href="marcas.html">MARCAS</a>
 
     <details>
       <summary>HIDRATACIÓN <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
@@ -157,7 +158,6 @@
         <a href="categoria.html?cat=geles-energia&sub=gomitas">Gomas</a>
       </div>
     </details>
-    <a class="mobile-plain" href="marcas.html">MARCAS</a>
     <a class="mobile-plain" href="calculadora.html">CALCULADORA</a>
     <a class="mobile-plain mobile-plain--sale" href="ofertas.html">HOT DEALS <span class="hot-emoji" aria-hidden="true">🔥</span></a>
     <a class="mobile-plain" href="caf-2027.html">CAF 2027</a>
@@ -261,12 +261,11 @@
 
         <p class="pdp-availability pdp-availability--soon">
           <span class="dot" aria-hidden="true"></span>
-          Próximamente · todavía sin inventario
+          No disponible por ahora
         </p>
 
-        <div class="pdp-buy-row">
-          <button type="button" class="btn btn--primary btn--soon" disabled>Próximamente</button>
-          
+        <div class="pdp-buy-row is-avisar" data-avisar-todo>
+          <a class="btn btn--primary pdp-avisar" href="https://wa.me/584143695233?text=Hola%2C%20av%C3%ADsenme%20cuando%20vuelva%20a%20estar%20disponible%20Waffle%20Energ%C3%A9tico%20Org%C3%A1nico%20Miel%20Honey%20Stinger" target="_blank" rel="noopener">Te avisamos por WhatsApp</a>
         </div>
 
       </div>
@@ -340,7 +339,7 @@
         <div class="product-card product-card--soon">
           <a class="product-card-box" href="producto-honey-gel.html?flavor=Acai%20Pomegranate">
         <div class="product-media">
-            <span class="tag tag--soon">Próximamente</span>
+            <span class="tag tag--soon">No disponible</span>
             <img class="product-photo" src="assets/honey/gel-acai-pomegranate.webp" alt="Gel Energético Honey Stinger sabor Acai Pomegranate" width="1000" height="1000" loading="lazy">
           </div>
         <div class="product-info">
@@ -351,13 +350,13 @@
               <span class="product-price">Desde $4,50</span>
             </div></div>
       </a>
-      <button type="button" class="product-add-btn product-add-btn--soon" disabled>Próximamente</button>
+      <a class="product-add-btn product-add-btn--avisar" href="https://wa.me/584143695233?text=Hola%2C%20av%C3%ADsenme%20cuando%20vuelva%20a%20estar%20disponible%20Gel%20Energ%C3%A9tico%20Org%C3%A1nico%20Acai%20Pomegranate%20Honey%20Stinger" target="_blank" rel="noopener" aria-label="Te avisamos por WhatsApp cuando vuelva Gel Energético Orgánico Acai Pomegranate Honey Stinger">Te avisamos</a>
         </div>
 
         <div class="product-card product-card--soon">
           <a class="product-card-box" href="producto-honey-gomitas.html?flavor=Citrus%20Splash">
         <div class="product-media">
-            <span class="tag tag--soon">Próximamente</span>
+            <span class="tag tag--soon">No disponible</span>
             <img class="product-photo" src="assets/honey/gomitas-citrus-splash.webp" alt="Gomitas Energéticas Honey Stinger sabor Citrus Splash" width="1000" height="1000" loading="lazy">
           </div>
         <div class="product-info">
@@ -368,7 +367,7 @@
               <span class="product-price">Desde $5,99</span>
             </div></div>
       </a>
-      <button type="button" class="product-add-btn product-add-btn--soon" disabled>Próximamente</button>
+      <a class="product-add-btn product-add-btn--avisar" href="https://wa.me/584143695233?text=Hola%2C%20av%C3%ADsenme%20cuando%20vuelva%20a%20estar%20disponible%20Gomitas%20Energ%C3%A9ticas%20Org%C3%A1nicas%20Citrus%20Splash%20Honey%20Stinger" target="_blank" rel="noopener" aria-label="Te avisamos por WhatsApp cuando vuelva Gomitas Energéticas Orgánicas Citrus Splash Honey Stinger">Te avisamos</a>
         </div>
 
         <div class="product-card">
@@ -496,6 +495,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=158"></script>
+<script src="app.js?v=159"></script>
 </body>
 </html>

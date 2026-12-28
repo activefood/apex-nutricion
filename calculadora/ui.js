@@ -35,7 +35,7 @@
     const hayFuera = ks.length < Object.keys(units).length;
     return { total: (fijado || !hayFuera) ? total : ks.reduce(function(t, k){ return t + lineas[k]; }, 0), n: ks.length, hayFuera: hayFuera };
   };
-  const soonTag = function(k){ return isSoon(k) ? ' <span class="calc-soon">Próximamente</span>' : ''; };
+  const soonTag = function(k){ return isSoon(k) ? ' <span class="calc-soon">No disponible</span>' : ''; };
   const num = function(id){ const v = parseFloat(($(id).value || '').replace(',', '.')); return isNaN(v) ? 0 : v; };
   const radio = function(name){ const el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : null; };
 
@@ -300,7 +300,7 @@
   }
 
   function soonNote(keys){
-    return keys.some(isSoon) ? '<p class="calc-help">Honey Stinger llega pronto: por ahora esos productos no se agregan al carrito. El resto sí.</p>' : '';
+    return keys.some(isSoon) ? '<p class="calc-help">Honey Stinger no está disponible por ahora: esos productos no se agregan al carrito. El resto sí.</p>' : '';
   }
 
   function kitHtml(kit, pk){

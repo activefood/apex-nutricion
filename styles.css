@@ -289,6 +289,9 @@ button.pill:hover{ border-color: var(--ink); }
   opacity: 1;
 }
 .pdp-buy-row.is-avisar > :not(.pdp-avisar){ display: none; }
+/* "Te avisamos" (producto no disponible): verde lima con letra tinta, para que resalte y no se confunda con "Agregar al carrito" */
+.product-add-btn.product-add-btn--avisar, .btn.btn--primary.pdp-avisar{ background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.product-add-btn.product-add-btn--avisar:hover, .btn.btn--primary.pdp-avisar:hover{ background: var(--ink); border-color: var(--ink); color: var(--accent); }
 .pdp-avisar[hidden]{ display: none; }
 .btn--soon, .btn--soon:disabled{ background: var(--paper-2); color: var(--ink-2); border: 1px solid var(--line); opacity: 1; cursor: not-allowed; }
 .pdp-availability.pdp-availability--soon .dot{ background: var(--ink-3); box-shadow: none; }

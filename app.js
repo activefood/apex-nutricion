@@ -788,7 +788,7 @@ function isComingSoonItem(item){
   return /honey stinger/i.test((item.brand || '') + ' ' + (item.name || ''));
 }
 
-/* Agotado por ahora (hay existencias en otros sabores/presentaciones): no se puede agregar. */
+/* No disponible por ahora (hay existencias en otros sabores/presentaciones): no se puede agregar. */
 function isOutOfStockItem(item){
   const name = item.name || '';
   return /prote[ií]na en polvo vainilla\s*—\s*600 g/i.test(name) ||
@@ -800,11 +800,11 @@ function isOutOfStockItem(item){
 
 function addItemToCart(item){
   if(isComingSoonItem(item)){
-    announce(item.name + ' estará disponible próximamente.');
+    announce(item.name + ' no está disponible por ahora.');
     return;
   }
   if(isOutOfStockItem(item)){
-    announce(item.name + ' está agotado por ahora.');
+    announce(item.name + ' no está disponible por ahora.');
     return;
   }
   const cart = getCart();
@@ -1836,29 +1836,27 @@ function injectGiftBs(){
 }
 
 /* ---------- Selector de sabor de la ficha de producto (miniaturas + píldoras + foto principal) ---------- */
-/* Sabor agotado ([data-out-of-stock] en su tarjeta de sabor): la ficha muestra "Agotado" y deshabilita
-   "Agregar al carrito" mientras ese sabor esté elegido; al elegir otro sabor vuelve a la normalidad. */
-/* data-out-of-stock="avisar": dice "No disponible" y muestra el botón "Te avisamos", que abre WhatsApp con el producto ya escrito. */
+/* Sabor no disponible ([data-out-of-stock] en su tarjeta de sabor): la ficha dice "No disponible" y, en lugar de
+   "Agregar al carrito", muestra "Te avisamos", que abre WhatsApp con el producto ya escrito. */
 function applyPdpStock(opt){
-  const out = !!(opt && opt.hasAttribute('data-out-of-stock'));
+  const row = document.querySelector('.pdp-buy-row');
+  const out = !!(opt && opt.hasAttribute('data-out-of-stock')) || !!(row && row.hasAttribute('data-avisar-todo'));   // data-avisar-todo: no hay ningún sabor (Honey Stinger)
   const avail = document.getElementById('pdp-availability');
   const availText = avail && avail.querySelector('[data-availability-text]');
   const btn = document.querySelector('[data-add-to-cart-qty]');
-  const avisar = out && opt.dataset.outOfStock === 'avisar';
   if(avail && availText){
     if(!availText.dataset.inStock) availText.dataset.inStock = availText.textContent;
-    availText.textContent = avisar ? 'No disponible por ahora' : out ? 'Agotado por ahora' : availText.dataset.inStock;
+    availText.textContent = out ? 'No disponible por ahora' : availText.dataset.inStock;
     avail.classList.toggle('pdp-availability--soon', out);
   }
   if(btn){
     if(!btn.dataset.label) btn.dataset.label = btn.textContent;
     btn.disabled = out;
-    btn.textContent = avisar ? 'No disponible' : out ? 'Agotado' : btn.dataset.label;
+    btn.textContent = out ? 'No disponible' : btn.dataset.label;
     btn.classList.toggle('btn--soon', out);
   }
-  const row = document.querySelector('.pdp-buy-row');
   let link = document.querySelector('.pdp-avisar');
-  if(avisar && row){
+  if(out && row){
     if(!link){
       link = document.createElement('a');
       link.className = 'btn btn--primary pdp-avisar';
@@ -1868,10 +1866,10 @@ function applyPdpStock(opt){
       row.appendChild(link);
     }
     const title = document.getElementById('pdp-main-title');
-    link.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hola, avísenme cuando vuelva a estar disponible ' + (title ? title.textContent.trim() : 'este producto'));
+    link.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hola, avísenme cuando vuelva a estar disponible ' + ((opt && opt.dataset.avisarNombre) || (title ? title.textContent.trim() : 'este producto')));
   }
-  if(link) link.hidden = !avisar;
-  if(row) row.classList.toggle('is-avisar', avisar);   // en lugar de cantidad y carrito, solo "Te avisamos"
+  if(link) link.hidden = !out;
+  if(row) row.classList.toggle('is-avisar', out);   // en lugar de cantidad y carrito, solo "Te avisamos"
 }
 
 function initPdpFlavorSelector(){
@@ -1992,6 +1990,7 @@ function initBoxFlavorBuilder(){
   const presentationGroup = document.querySelector('[data-pill-group="presentation"]');
   const flavorTrack = document.querySelector('.flavor-slider-track');
   if(!presentationGroup || !flavorTrack) return;
+  if(document.querySelector('[data-avisar-todo]')) return;   // no hay ningún sabor: no hay caja que armar
 
   if(flavorTrack.querySelectorAll('.flavor-card').length < 2) return;   // un solo sabor: no hay nada que mezclar
   const flavors = Array.from(flavorTrack.querySelectorAll('.flavor-card')).map(function(card){
@@ -2485,9 +2484,9 @@ function initCartPage(){
     const soonNote = document.getElementById('cart-soon-note');
     if(soonNote){
       const notes = [];
-      if(savedCart.some(isComingSoonItem)) notes.push('Quitamos Honey Stinger de tu carrito: todavía no tenemos inventario. Muy pronto estará disponible.');
+      if(savedCart.some(isComingSoonItem)) notes.push('Quitamos Honey Stinger de tu carrito: no está disponible por ahora.');
       const outNames = savedCart.filter(isOutOfStockItem).map(function(i){ return i.name; });
-      if(outNames.length) notes.push('Quitamos de tu carrito lo que está agotado por ahora: ' + outNames.join(', ') + '.');
+      if(outNames.length) notes.push('Quitamos de tu carrito lo que no está disponible por ahora: ' + outNames.join(', ') + '.');
       soonNote.textContent = notes.join(' ');
       soonNote.hidden = false;
     }
