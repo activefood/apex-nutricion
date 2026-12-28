@@ -3423,10 +3423,6 @@ button.pill:hover{ border-color: var(--ink); }
 .ig-video-texto{ display: block; margin-top: var(--sp-3); font-size: 15px; line-height: 1.4; }
 .ig-video-texto strong{ display: block; }
 .ig-video-texto span{ color: rgba(255,255,255,.75); font-size: 14px; }
-.ig-dialogo{ width: min(420px, 94vw); height: min(760px, 90vh); padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; }
-.ig-dialogo::backdrop{ background: rgba(0,0,0,.8); }
-.ig-dialogo iframe{ display: block; width: 100%; height: calc(100% - 48px); border: 0; }
-.ig-dialogo button{ display: block; width: 100%; height: 48px; border: 0; background: var(--ink); color: #fff; font: 600 15px var(--font-body); cursor: pointer; }
 @media (max-width: 640px){
   .ig-videos-fila{ display: flex; justify-content: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; margin-right: calc(var(--sp-4) * -1); padding-right: var(--sp-4); scrollbar-width: none; }
   .ig-video-foto{ aspect-ratio: 9 / 16; }

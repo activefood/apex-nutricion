@@ -3464,26 +3464,3 @@ document.addEventListener('DOMContentLoaded', function(){
     if(typeof window.__apexCartRerender === 'function') window.__apexCartRerender();
   });
 });
-
-/* ---------- Videos de Instagram del inicio: el reproductor se carga solo al tocar un video ---------- */
-document.addEventListener('click', function(e){
-  const a = e.target.closest && e.target.closest('[data-ig-reel]');
-  if(!a || e.ctrlKey || e.metaKey || e.shiftKey || !window.HTMLDialogElement) return;   // sin <dialog>: abre Instagram
-  e.preventDefault();
-  const d = document.createElement('dialog');
-  d.className = 'ig-dialogo';
-  d.setAttribute('aria-label', a.querySelector('strong').textContent);
-  const f = document.createElement('iframe');
-  f.src = 'https://www.instagram.com/reel/' + encodeURIComponent(a.dataset.igReel) + '/embed/';
-  f.title = 'Video de Instagram: ' + a.querySelector('strong').textContent;
-  f.allow = 'autoplay; encrypted-media; fullscreen';
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = 'Cerrar';
-  b.addEventListener('click', function(){ d.close(); });
-  d.addEventListener('click', function(ev){ if(ev.target === d) d.close(); });
-  d.addEventListener('close', function(){ d.remove(); a.focus(); });
-  d.append(b, f);
-  document.body.appendChild(d);
-  d.showModal();
-});
