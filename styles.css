@@ -3502,7 +3502,7 @@ button.pill:hover{ border-color: var(--ink); }
 .kitsp-kits{ padding: var(--sp-8) 0 var(--sp-9); }
 .kits-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6); align-items: start; }
 .kit-nav{ scroll-margin-top: 90px; background: #fff; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; flex-direction: column; }
-.kit-foto{ position: relative; border-bottom: 2px solid var(--ink); background: var(--paper-2); }
+.kit-foto{ position: relative; border-bottom: 2px solid var(--ink); background: #F7F5F1; padding-top: 44px; }   /* la etiqueta va arriba, sin tapar los productos; mismo arena de las fotos */
 .kit-foto img{ width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
 .kit-etq{ position: absolute; left: 12px; top: 12px; background: var(--accent); border: 2px solid var(--ink); font: 800 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; }
 .kit-cuerpo{ padding: var(--sp-5); display: grid; gap: var(--sp-3); }

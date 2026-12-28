@@ -517,8 +517,8 @@ function discountLabelFor(cart, coupon){
    todavía no se ha suscrito al newsletter le ofrece el 10% junto al envío gratis. */
 /* Kits Apex a precio fijo (kits.html): sus avisos y sus tarjetas de Hot Deals salen entre estas fechas (hora de Caracas, inclusive). */
 const KITS_DESDE = '2026-11-29';
-const KITS_HASTA = '2026-12-31';
-function kitsActivos(){ const h = todayCaracas(); return h >= KITS_DESDE && h <= KITS_HASTA; }
+const KITS_HASTA = '';   // vacío = sin fecha de fin (2026-12-28, pedido del dueño); para terminar la promoción, poner el último día: 'AAAA-MM-DD'
+function kitsActivos(){ const h = todayCaracas(); return h >= KITS_DESDE && (!KITS_HASTA || h <= KITS_HASTA); }
 function initKitsApex(){
   const on = kitsActivos();
   document.querySelectorAll('[data-kits-only]').forEach(function(el){ el.hidden = !on; });
@@ -1257,9 +1257,10 @@ function initArmaTuKit(){
       const nombre = kit.dataset.kitNombre;
       let variant;
       if(esNueve){
-        const partes = unicos.map(function(u){ return u.dataset.nombre + ' ' + u.querySelector('[aria-pressed="true"]').dataset.valor; });
-        const hidr = contadores[0];
-        variant = partes[0] + ' · Hidratantes Going: ' + descripcion(hidr) + ' · ' + partes.slice(1).join(' · ') + ' · Cápsula de sal SaltStick';
+        // Mismo orden que en pantalla: hidratación, gel y barras.
+        variant = Array.from(kit.querySelectorAll('.kit-grupo')).map(function(g){
+          return g.dataset.nombre + (g.hasAttribute('data-contador') ? ': ' + descripcion(g) : ' ' + g.querySelector('[aria-pressed="true"]').dataset.valor);
+        }).concat('Cápsula de sal SaltStick').join(' · ');
       } else {
         variant = descripcion(contadores[0]);
       }
