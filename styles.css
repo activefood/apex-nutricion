@@ -3413,8 +3413,8 @@ button.pill:hover{ border-color: var(--ink); }
 .ig-videos-cab{ display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 .ig-videos-cab h2{ color: #fff; }
 .ig-videos-cab a{ color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
-.ig-videos-fila{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: var(--sp-5); }
-.ig-video{ display: block; color: #fff; text-decoration: none; }
+.ig-videos-fila{ display: flex; justify-content: center; gap: 16px; margin-top: var(--sp-5); }
+.ig-video{ display: block; flex: 0 0 calc((100% - 32px) / 3); color: #fff; text-decoration: none; }
 .ig-video-foto{ position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #2a2723; }
 .ig-video-foto img{ width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 .ig-video-play{ position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--ink); }
