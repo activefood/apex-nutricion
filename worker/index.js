@@ -95,6 +95,10 @@ async function enrutar(request, env, ctx) {
   if (url.pathname.indexOf('/api/marketing/') === 0) {
     return handleMarketing(request, env, url);
   }
+  // La página de kits se llamaba navidad.html (hasta 2026-12-28): los enlaces ya compartidos siguen funcionando.
+  if (url.pathname === '/navidad.html' || url.pathname === '/navidad') {
+    return Response.redirect(new URL('/kits.html' + url.search, url).toString(), 301);
+  }
   if (url.pathname === '/marketing' || url.pathname === '/marketing/') {
     return Response.redirect(new URL('/marketing.html', url).toString(), 302);
   }

@@ -38,7 +38,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=3">
-<link rel="stylesheet" href="styles.css?v=202">
+<link rel="stylesheet" href="styles.css?v=203">
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -112,9 +112,6 @@
         <li class="nav-item nav-item--sale">
           <a href="ofertas.html">HOT DEALS <span class="hot-emoji" aria-hidden="true">🔥</span></a>
         </li>
-        <li class="nav-item nav-item--navidad" data-navidad-only>
-          <a href="navidad.html">NAVIDAD <span class="hot-emoji" aria-hidden="true">🎄</span></a>
-        </li>
       </ul>
     </nav>
 
@@ -160,7 +157,6 @@
     <a class="mobile-plain" href="marcas.html">MARCAS</a>
     <a class="mobile-plain" href="calculadora.html">CALCULADORA</a>
     <a class="mobile-plain mobile-plain--sale" href="ofertas.html">HOT DEALS <span class="hot-emoji" aria-hidden="true">🔥</span></a>
-    <a class="mobile-plain" data-navidad-only href="navidad.html">NAVIDAD <span class="hot-emoji" aria-hidden="true">🎄</span></a>
   </nav>
 </header>
 
@@ -351,6 +347,58 @@
               </div>
             </a>
             <a class="product-add-btn" href="producto-going-hidratante.html?pack=24">Elegir sabores</a>
+          </div>
+
+          <!-- Kits Apex a precio fijo (kits.html): se ven entre KITS_DESDE y KITS_HASTA (app.js). -->
+          <div data-deals-group="kitsapex" class="product-card" data-brand="going" data-price="9.99">
+            <a class="product-card-box" href="kits.html#kit-hidratantes">
+              <div class="product-media">
+                <img class="product-photo" src="assets/kits/kit-6-hidratantes.webp" alt="Kit de 6 hidratantes Going" width="1000" height="1000" loading="lazy">
+              </div>
+              <div class="product-info">
+                <p class="product-brand">Going Nutrición</p>
+                <h3 class="product-name">Kit de 6 hidratantes Going</h3>
+                <p class="product-stat">6 sobres · tú eliges los sabores</p>
+                <div class="product-bottom">
+                  <span class="product-price"><span class="product-price-usd"><span>$9,99</span></span></span>
+                </div>
+              </div>
+            </a>
+            <a class="product-add-btn" href="kits.html#kit-hidratantes">Elegir sabores</a>
+          </div>
+
+          <div data-deals-group="kitsapex" class="product-card" data-brand="going" data-price="19.99">
+            <a class="product-card-box" href="kits.html#kit-geles">
+              <div class="product-media">
+                <img class="product-photo" src="assets/kits/kit-6-geles.webp" alt="Kit de 6 geles Going" width="1000" height="1000" loading="lazy">
+              </div>
+              <div class="product-info">
+                <p class="product-brand">Going Nutrición</p>
+                <h3 class="product-name">Kit de 6 geles Going</h3>
+                <p class="product-stat">6 geles · tú eliges los sabores</p>
+                <div class="product-bottom">
+                  <span class="product-price"><span class="product-price-usd"><span>$19,99</span></span></span>
+                </div>
+              </div>
+            </a>
+            <a class="product-add-btn" href="kits.html#kit-geles">Elegir sabores</a>
+          </div>
+
+          <div data-deals-group="kitsapex" class="product-card" data-brand="apex" data-price="39.99">
+            <a class="product-card-box" href="kits.html#kit-9-productos">
+              <div class="product-media">
+                <img class="product-photo" src="assets/kits/kit-9-productos.webp" alt="Kit de 9 productos de Going, SaltStick, Skratch Labs y Probar" width="1000" height="1000" loading="lazy">
+              </div>
+              <div class="product-info">
+                <p class="product-brand">Apex Nutrición</p>
+                <h3 class="product-name">Kit de 9 productos</h3>
+                <p class="product-stat">Going, SaltStick, Skratch y Probar</p>
+                <div class="product-bottom">
+                  <span class="product-price"><span class="product-price-usd"><span>$39,99</span></span></span>
+                </div>
+              </div>
+            </a>
+            <a class="product-add-btn" href="kits.html#kit-9-productos">Elegir sabores</a>
           </div>
 
           <!-- 2 bolsas de hidratante 300 g por $47,50 (cualquier sabor): el carrito cobra cada pareja a ese precio (applyPairBagPricing). -->
@@ -846,6 +894,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=155"></script>
+<script src="app.js?v=156"></script>
 </body>
 </html>
