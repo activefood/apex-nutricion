@@ -288,6 +288,8 @@ button.pill:hover{ border-color: var(--ink); }
   cursor: not-allowed;
   opacity: 1;
 }
+.pdp-buy-row.is-avisar > :not(.pdp-avisar){ display: none; }
+.pdp-avisar[hidden]{ display: none; }
 .btn--soon, .btn--soon:disabled{ background: var(--paper-2); color: var(--ink-2); border: 1px solid var(--line); opacity: 1; cursor: not-allowed; }
 .pdp-availability.pdp-availability--soon .dot{ background: var(--ink-3); box-shadow: none; }
 .brand-soon{ margin-top: var(--sp-3); font-size: 15px; color: inherit; }

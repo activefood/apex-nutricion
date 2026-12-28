@@ -106,7 +106,7 @@ const CALC_PRODUCTOS = {
     serv: 'media bolsa', sell: 'bolsa', perSell: 2,
     price: 4.29, boxes: { 6: 24.18, 12: 47.40, 24: 92.64 },
     // tiene fructosa: jarabe de tapioca + azúcar de caña
-    tienda: { pagina: '/producto-probar-gomas.html', marca: 'Probar', titulo: 'Gomas Energéticas Bolt {sabor} Probar', sabores: ['Fresa', 'Naranja'], foto: 'assets/probar/gomitas-bolt-fresa.webp',
+    tienda: { pagina: '/producto-probar-gomas.html', marca: 'Probar', titulo: 'Gomas Energéticas Bolt {sabor} Probar', sabores: ['Naranja'], foto: 'assets/probar/gomitas-bolt-naranja.webp',
               fotos: { 'Fresa': ['assets/probar/gomitas-bolt-fresa.webp', 'assets/calculadora/probar-bolt-fresa.webp'], 'Naranja': ['assets/probar/gomitas-bolt-naranja.webp', 'assets/calculadora/probar-bolt-naranja.webp'] } }
   },
   hs_waffle: {
@@ -137,7 +137,7 @@ const CALC_PRODUCTOS = {
     carb: 2, na: 100, caf: 0, fru: null, role: 'na',
     serv: '2 tabletas', sell: 'sobre de 10', perSell: 5,
     price: 5.99, boxes: { 6: 33.78, 12: 66.12, 24: 129.36 },
-    tienda: { pagina: '/producto-saltstick.html', marca: 'SaltStick', titulo: 'Masticables FastChews {sabor} SaltStick', sabores: ['Naranja', 'Frutos Rojos', 'Limonada Rosada', 'Limón Lima'], foto: 'assets/saltstick/fastchews-packet-tartorange.webp',
+    tienda: { pagina: '/producto-saltstick.html', marca: 'SaltStick', titulo: 'Masticables FastChews {sabor} SaltStick', sabores: ['Frutos Rojos', 'Limonada Rosada', 'Limón Lima'], foto: 'assets/saltstick/fastchews-packet-mixedberry.webp',
               fotos: { 'Naranja': ['assets/saltstick/fastchews-packet-tartorange.webp', 'assets/calculadora/ss-chews-naranja.webp'], 'Frutos Rojos': ['assets/saltstick/fastchews-packet-mixedberry.webp', 'assets/calculadora/ss-chews-frutos-rojos.webp'], 'Limonada Rosada': ['assets/saltstick/fastchews-packet-pinklemonade.webp', 'assets/calculadora/ss-chews-limonada-rosada.webp'], 'Limón Lima': ['assets/saltstick/fastchews-packet-lemonlime.webp', 'assets/calculadora/ss-chews-limon-lima.webp'] } }
   }
 };

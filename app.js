@@ -791,9 +791,10 @@ function isComingSoonItem(item){
 /* Agotado por ahora (hay existencias en otros sabores/presentaciones): no se puede agregar. */
 function isOutOfStockItem(item){
   const name = item.name || '';
-  return /prote[ií]na en polvo vainilla\s*—\s*(600 g|sobre 30 g)/i.test(name) ||
-    /prote[ií]na en polvo chocolate\s*—\s*sobre 30 g/i.test(name) ||
-    (item.family === '/producto-going-proteina.html' && /chocolate/i.test(name)) ||
+  return /prote[ií]na en polvo vainilla\s*—\s*600 g/i.test(name) ||
+    /fastchews naranja/i.test(name) ||
+    /gomas energ[eé]ticas bolt fresa/i.test(name) ||
+    (item.kit === true && /masticable saltstick naranja/i.test(item.variant || '')) ||
     (item.kit === true && /prote[ií]na vainilla 600 g/i.test(item.variant || ''));
 }
 
@@ -1837,22 +1838,40 @@ function injectGiftBs(){
 /* ---------- Selector de sabor de la ficha de producto (miniaturas + píldoras + foto principal) ---------- */
 /* Sabor agotado ([data-out-of-stock] en su tarjeta de sabor): la ficha muestra "Agotado" y deshabilita
    "Agregar al carrito" mientras ese sabor esté elegido; al elegir otro sabor vuelve a la normalidad. */
+/* data-out-of-stock="avisar": dice "No disponible" y muestra el botón "Te avisamos", que abre WhatsApp con el producto ya escrito. */
 function applyPdpStock(opt){
   const out = !!(opt && opt.hasAttribute('data-out-of-stock'));
   const avail = document.getElementById('pdp-availability');
   const availText = avail && avail.querySelector('[data-availability-text]');
   const btn = document.querySelector('[data-add-to-cart-qty]');
+  const avisar = out && opt.dataset.outOfStock === 'avisar';
   if(avail && availText){
     if(!availText.dataset.inStock) availText.dataset.inStock = availText.textContent;
-    availText.textContent = out ? 'Agotado por ahora' : availText.dataset.inStock;
+    availText.textContent = avisar ? 'No disponible por ahora' : out ? 'Agotado por ahora' : availText.dataset.inStock;
     avail.classList.toggle('pdp-availability--soon', out);
   }
   if(btn){
     if(!btn.dataset.label) btn.dataset.label = btn.textContent;
     btn.disabled = out;
-    btn.textContent = out ? 'Agotado' : btn.dataset.label;
+    btn.textContent = avisar ? 'No disponible' : out ? 'Agotado' : btn.dataset.label;
     btn.classList.toggle('btn--soon', out);
   }
+  const row = document.querySelector('.pdp-buy-row');
+  let link = document.querySelector('.pdp-avisar');
+  if(avisar && row){
+    if(!link){
+      link = document.createElement('a');
+      link.className = 'btn btn--primary pdp-avisar';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Te avisamos por WhatsApp';
+      row.appendChild(link);
+    }
+    const title = document.getElementById('pdp-main-title');
+    link.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hola, avísenme cuando vuelva a estar disponible ' + (title ? title.textContent.trim() : 'este producto'));
+  }
+  if(link) link.hidden = !avisar;
+  if(row) row.classList.toggle('is-avisar', avisar);   // en lugar de cantidad y carrito, solo "Te avisamos"
 }
 
 function initPdpFlavorSelector(){
@@ -1974,14 +1993,16 @@ function initBoxFlavorBuilder(){
   const flavorTrack = document.querySelector('.flavor-slider-track');
   if(!presentationGroup || !flavorTrack) return;
 
+  if(flavorTrack.querySelectorAll('.flavor-card').length < 2) return;   // un solo sabor: no hay nada que mezclar
   const flavors = Array.from(flavorTrack.querySelectorAll('.flavor-card')).map(function(card){
     const img = card.querySelector('img');
     return {
       name: card.dataset.flavorName || card.dataset.galleryFlavor || '',
-      img: img ? img.src : ''
+      img: img ? img.src : '',
+      out: card.hasAttribute('data-out-of-stock')
     };
-  }).filter(function(f){ return f.name; });
-  if(flavors.length < 2) return;
+  }).filter(function(f){ return f.name && !f.out; });   // lo que no hay no se ofrece en la caja
+  if(!flavors.length) return;
 
   const buyRow = document.querySelector('.pdp-buy-row');
   if(!buyRow) return;
@@ -2173,6 +2194,7 @@ function initPdpGallery(){
     });
     if(label) label.textContent = flavor;
     if(mainTitle) mainTitle.textContent = (mainTitle.dataset.titlePrefix || '') + flavor + brandSuffix;
+    applyPdpStock(flavorPills.find(function(p){ return p.dataset.galleryFlavor === flavor; }));
   }
 
   thumbs.forEach(function(t){

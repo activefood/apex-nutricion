@@ -418,7 +418,7 @@ async function handleNewsletter(request, env, ctx) {
 const SITIO = 'https://apexnutricionve.com';
 const NEWSLETTER_HORA_UTC = 14;   // 10:00 en Caracas
 // Productos que no se anuncian por estar agotados (ruta o nombre).
-const AVISO_AGOTADO = [/proteina[^"]*flavor=(vainilla|chocolate)/i, /prote[ií]na[^"]*vainilla/i, /vainilla[^"]*(600|30 g)/i, /(600|30 g)[^"]*vainilla/i, /prote[ií]na[^"]*chocolate[^"]*(sobre|30 ?g)/i, /chocolate[^"]*(sobre|30 ?g)[^"]*prote[ií]na/i];
+const AVISO_AGOTADO = [/proteina-tarro[^"]*vainilla/i, /prote[ií]na[^"]*vainilla[^"]*600/i, /600[^"]*vainilla/i, /fastchews[^"]*naranja/i, /producto-saltstick\.html[^"]*naranja/i, /bolt[^"]*fresa/i, /producto-probar-gomas\.html[^"]*fresa/i];
 
 async function handleSuscripcionVista(request, env) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
