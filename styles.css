@@ -3295,16 +3295,19 @@ button.pill:hover{ border-color: var(--ink); }
    deben caber en UNA línea (.promo-title tiene alto fijo): ~24 caracteres en escritorio, ~20 en celular. */
 .promo-media--foto{ position: relative; display: block; height: 360px; width: 100%; }
 .promo-media--foto .foto-atleta{ position: absolute; right: 4%; top: 0; height: 100%; width: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r-card); box-shadow: 0 18px 40px rgba(20,18,15,.25); transform: none; }
-.promo-media--foto .foto-gels{ position: absolute; right: calc(4% + 190px); bottom: -8px; height: 62%; display: flex; align-items: flex-end; gap: 4px; }
-.promo-media--foto .foto-gels img{ height: 100%; width: auto; filter: drop-shadow(0 12px 14px rgba(20,18,15,.35)); }
-.promo-media--foto .foto-gels img:nth-child(1){ transform: rotate(-7deg); }
-.promo-media--foto .foto-gels img:nth-child(2){ transform: rotate(2deg); }
-.promo-media--foto .foto-gels img:nth-child(3){ transform: rotate(8deg); }
+.promo-media--foto .foto-gels{ position: absolute; right: calc(4% + 160px); bottom: -8px; width: min(380px, 96% - 160px); display: flex; align-items: flex-end; gap: 4px; }
+/* el ancho se reparte según la proporción de cada foto: así los cuatro quedan del mismo alto y sin deformarse */
+.promo-media--foto .foto-gels img{ flex: 47 1 0; width: 0; max-width: none; height: auto; filter: drop-shadow(0 12px 14px rgba(20,18,15,.35)); }
+.promo-media--foto .foto-gels img:nth-child(n){ transform: none; } /* rectos y del mismo alto (pedido del dueño, 2026-12-29) */
+.promo-media--foto .foto-gels img:nth-child(2){ flex-grow: 48; }
+.promo-media--foto .foto-gels img:nth-child(3){ flex-grow: 45.8; }
+.promo-media--foto .foto-gels img:nth-child(4){ flex-grow: 41.9; }
+@media (max-width: 1024px){ .promo-media--foto .foto-gels{ right: calc(4% + 60px); width: calc(96% - 60px); } }
 @media (max-width: 640px){
   /* En celular el alto lo reparte la grilla del banner (texto arriba, foto en lo que sobra). */
   .promo-media--foto{ height: 100%; min-height: 150px; }
   .promo-media--foto .foto-atleta{ right: 50%; transform: translateX(50%); }
-  .promo-media--foto .foto-gels{ right: 8%; height: 58%; }
+  .promo-media--foto .foto-gels{ right: 50%; transform: translateX(50%); width: min(300px, 80%); }
 }
 
 /* ---------- Prueba social arriba (inicio) ----------

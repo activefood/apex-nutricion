@@ -138,6 +138,8 @@ Kits (no se usa la palabra "combo"): **Kit de 6 hidratantes Going $9,99**, **Kit
 
 **Banner de las cinco marcas (2026-12-22, pedido del dueño con una referencia):** `.hero-slide--cinco`, **de primero** en el carrusel (de segundo mientras esté Feliz 2027). Fondo tinta, "CINCO MARCAS" en blanco y "EN UN SOLO SITIO" en lima (Anton), los cinco logos en versión para fondo oscuro, cada uno enlazado a su marca, y el botón "Ver las marcas". Honey Stinger lleva "No disponible" (en la franja) hasta que haya inventario; quitarlo aquí y en la franja `.brands-band` el mismo día.
 
+**Geles Going (2026-12-29):** en "Energía para cada km" (`.foto-gels`) los cuatro geles van rectos y del mismo alto. Café solo se vende en sobre individual: el texto no debe decir que entra en la caja surtida.
+
 **Hidratante Going por sabor (2026-12-29):** "Going estrena imagen" (`.hero-slide--grupos`, `.promo-media--bolsas`) muestra un grupo por sabor (`assets/banners/going-grupo-*.webp`: caja de 24, bolsa de 300 g y sobre), los tres del mismo tamaño, rectos y sin texto debajo.
 
 **Banner de frase de Going (2026-12-22, imagen enviada por el dueño):** `.hero-slide--frase`, antes de "Going estrena imagen". La imagen ocupa todo el banner, sin tarjeta ni botón, y enlaza a `marca.html`. Desde 2026-12-28 usa en todos los tamaños la foto sin la frase (`going-todo-lo-que-te-mueve-movil.webp`) y la frase va en texto con **Anton**, como los demás banners (pedido del dueño): a los lados del corredor en escritorio y arriba hasta 1240px. Segunda frase (`.frase-nota`, 2026-12-29) en Space Mono: bajo "Existimos para nutrir" en escritorio; hasta 1240px, abajo sobre una franja crema.
