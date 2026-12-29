@@ -1723,7 +1723,7 @@ function applyNutrition(el){
    Página kit-recharge.html: la persona elige el sabor de cada producto; entra al carrito como un solo kit con
    precio propio y el detalle (sabores) viaja en "variant", igual que los kits de Hot Deals. */
 const KIT_RECHARGE_PRICE = 52.19;     // (32,00 + 25,99) menos 10%
-const KIT_RECHARGE_PHOTO = 'assets/kits/kit-recharge.webp';
+const KIT_RECHARGE_PHOTO = 'assets/kits/kit-recharge-v2.webp';
 function initKitRecharge(){
   const root = document.querySelector('[data-kit-recharge]');
   if(!root) return;

@@ -36,7 +36,7 @@ const CALC_DESCUENTO_PACK = 0;
 
 const CALC_PRODUCTOS = {
   going_hidr: {
-    name: 'Going Hidratante', brand: 'going', mini: 'assets/calculadora/going-hidratante.webp',
+    name: 'Going Hidratante', brand: 'going', mini: 'assets/calculadora/going-hidratante-v2.webp',
     carb: 7, na: 351, caf: 0, fru: false, role: 'drink', vol: 0.75,
     serv: 'sobre en 750 mL', sell: 'sobre', perSell: 1,
     price: 1.79, boxes: { 6: 10.08, 12: 19.80, 24: 38.64 },
