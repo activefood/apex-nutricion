@@ -138,7 +138,7 @@ Kits (no se usa la palabra "combo"): **Kit de 6 hidratantes Going $9,99**, **Kit
 
 **Banner de las cinco marcas (2026-12-22, pedido del dueño con una referencia):** `.hero-slide--cinco`, **de primero** en el carrusel (de segundo mientras esté Feliz 2027). Fondo tinta, "CINCO MARCAS" en blanco y "EN UN SOLO SITIO" en lima (Anton), los cinco logos en versión para fondo oscuro, cada uno enlazado a su marca, y el botón "Ver las marcas". Honey Stinger lleva "No disponible" (en la franja) hasta que haya inventario; quitarlo aquí y en la franja `.brands-band` el mismo día.
 
-**Geles Going (2026-12-29):** en "Energía para cada km" (`.foto-gels`) los cuatro geles van rectos y del mismo alto. Café solo se vende en sobre individual: el texto no debe decir que entra en la caja surtida.
+**Geles Going (2026-12-29):** en "Energía para cada km" (`.foto-gels`) los cuatro geles van rectos y del mismo alto. Fotos de Drive ARTES › GOING ("Gel …_Mesa de trabajo 1"): `going-gel-*-v3.webp` en el banner y `assets/going/gel-*-v2.webp` en tarjetas y fichas. Café solo se vende en sobre individual: el texto no debe decir que entra en la caja surtida.
 
 **Hidratante Going por sabor (2026-12-29):** "Going estrena imagen" (`.hero-slide--grupos`, `.promo-media--bolsas`) muestra un grupo por sabor (`assets/banners/going-grupo-*.webp`: caja de 24, bolsa de 300 g y sobre), los tres del mismo tamaño, rectos y sin texto debajo.
 

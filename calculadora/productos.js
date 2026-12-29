@@ -54,21 +54,21 @@ const CALC_PRODUCTOS = {
               fotos: { 'Limón Lima': ['assets/skratch/hidratacion-limon-lima-sticks.webp', 'assets/calculadora/skratch-limon-lima.webp'], 'Fresa Limonada': ['assets/skratch/hidratacion-fresa-limonada-sticks.webp', 'assets/calculadora/skratch-fresa-limonada.webp'] } }
   },
   going_gel: {
-    name: 'Going Gel Café', brand: 'going', mini: 'assets/calculadora/going-gel-cafe.webp',
+    name: 'Going Gel Café', brand: 'going', mini: 'assets/calculadora/going-gel-cafe-v2.webp',
     carb: 19, na: 35, caf: 12.5, fru: false, role: 'carb',
     serv: 'gel', sell: 'gel', perSell: 1,
     price: 3.44, boxes: null,
     // Cafeína: 12,5 mg en café, guayaba y fresa banano (ficha de Going, enviada por el dueño el 2026-10-27).
     // El sitio solo vende el sabor Café, y sin cajas.
-    tienda: { pagina: '/producto-going-gel-cafe.html', marca: 'Going Nutrición', titulo: 'Gel Energético {sabor} Going', sabores: ['Café'], foto: 'assets/going/gel-cafe-colombia.webp' }
+    tienda: { pagina: '/producto-going-gel-cafe.html', marca: 'Going Nutrición', titulo: 'Gel Energético {sabor} Going', sabores: ['Café'], foto: 'assets/going/gel-cafe-colombia-v2.webp' }
   },
   going_granada: {
-    name: 'Going Gel Granada', brand: 'going', mini: 'assets/calculadora/going-gel-granada.webp',
+    name: 'Going Gel Granada', brand: 'going', mini: 'assets/calculadora/going-gel-granada-v2.webp',
     carb: 19, na: 35, caf: 0, fru: false, role: 'carb',
     serv: 'gel', sell: 'gel', perSell: 1,
     price: 3.44, boxes: { 6: 19.38, 12: 37.92, 24: 74.40 },
     // Granada es el único gel Going sin cafeína (tabla de producto.html). Se usa cuando eligen gel Going y no quieren cafeína.
-    tienda: { pagina: '/producto.html', marca: 'Going Nutrición', titulo: 'Gel Energético {sabor} Going', sabores: ['Granada'], foto: 'assets/going/gel-granada.webp' }
+    tienda: { pagina: '/producto.html', marca: 'Going Nutrición', titulo: 'Gel Energético {sabor} Going', sabores: ['Granada'], foto: 'assets/going/gel-granada-v2.webp' }
   },
   hs_gel_fruta: {
     name: 'Honey Stinger Gel', brand: 'hs', mini: 'assets/calculadora/hs-gel-fruit-smoothie.webp',
