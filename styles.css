@@ -254,7 +254,7 @@ button.pill:hover{ border-color: var(--ink); }
 }
 .tag--sale{ background: var(--sale-sf); color: var(--sale); border-color: transparent; }
 .tag--new{ background: var(--ok-sf); color: var(--ok); border-color: transparent; }
-.tag--best{ background: var(--ink); color: #fff; border-color: transparent; }
+.tag--best{ background: var(--ink); color: #fff; border-color: transparent; z-index: 2; }
 /* Insignia de descuento (10% en bolsas de hidratante hasta el 8-nov): cápsula roja de oferta,
    arriba a la derecha de la foto para no chocar con "Más vendido"/"Nuevo". Se muestra con
    JS solo mientras la promo está activa (data-bag-promo). */
@@ -280,6 +280,8 @@ button.pill:hover{ border-color: var(--ink); }
 /* Marca sin inventario ("Próximamente"): etiqueta oscura, foto atenuada y botón desactivado. */
 .tag--soon{ background: var(--ink); color: #fff; border-color: transparent; z-index: 2; }
 .tag--nueva-imagen{ background: var(--accent); color: var(--ink); border-color: transparent; z-index: 2; }
+/* "Más vendido" ocupa la esquina de arriba: "Nueva imagen" pasa abajo de la foto. */
+.tag--best ~ .tag--nueva-imagen{ top: auto; bottom: 12px; }
 /* En tarjetas angostas no cabe junto al descuento: "Nueva imagen" pasa abajo de la foto para que se lea el porcentaje. */
 @media (max-width: 767px){ .tag--discount:not([hidden]):not(.tag--inline) ~ .tag--nueva-imagen{ top: auto; bottom: 12px; } }
 .product-card--soon .product-photo{ opacity: .72; }
