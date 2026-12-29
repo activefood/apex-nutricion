@@ -1900,6 +1900,8 @@ function initPdpFlavorSelector(){
     if(mainPhoto && img) mainPhoto.alt = (mainPhoto.dataset.altPrefix || '') + name;
     if(mainTitle) mainTitle.textContent = (mainTitle.dataset.titlePrefix || '') + name + brandSuffix;
     if(label) label.textContent = name;
+    const migaActual = document.querySelector('.breadcrumbs .current');
+    if(migaActual && mainTitle) migaActual.textContent = mainTitle.textContent;
     applyNutrition(matchedOpt);
     applyPdpStock(matchedOpt);
     /* Muestra la galería de fotos extra solo del sabor activo, y la reinicia en la primera foto */
@@ -1924,7 +1926,12 @@ function initPdpFlavorSelector(){
   const urlFlavor = new URLSearchParams(window.location.search).get('flavor');
   if(urlFlavor){
     const match = allOptions.find(function(opt){ return opt.dataset.flavorName === urlFlavor; });
-    if(match) selectFlavor(match.dataset.flavorName, match.dataset.flavorImg);
+    if(match){
+      selectFlavor(match.dataset.flavorName, match.dataset.flavorImg);
+      // En celular el sabor elegido puede quedar fuera del carrusel: se corre hasta verlo.
+      const track = match.closest('.flavor-slider-track');
+      if(track) track.scrollLeft += match.getBoundingClientRect().right - track.getBoundingClientRect().right;
+    }
   }
 }
 

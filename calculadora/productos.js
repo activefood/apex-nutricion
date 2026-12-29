@@ -57,10 +57,10 @@ const CALC_PRODUCTOS = {
     name: 'Going Gel Café', brand: 'going', mini: 'assets/calculadora/going-gel-cafe-v2.webp',
     carb: 19, na: 35, caf: 12.5, fru: false, role: 'carb',
     serv: 'gel', sell: 'gel', perSell: 1,
-    price: 3.44, boxes: null,
+    price: 3.44, boxes: { 6: 19.38, 12: 37.92, 24: 74.40 },
     // Cafeína: 12,5 mg en café, guayaba y fresa banano (ficha de Going, enviada por el dueño el 2026-10-27).
-    // El sitio solo vende el sabor Café, y sin cajas.
-    tienda: { pagina: '/producto-going-gel-cafe.html', marca: 'Going Nutrición', titulo: 'Gel Energético {sabor} Going', sabores: ['Café'], foto: 'assets/going/gel-cafe-colombia-v2.webp' }
+    // Aquí solo se ofrece Café; desde 2026-12-29 también viene en cajas de 6, 12 y 24 (producto.html), al mismo precio que los otros sabores.
+    tienda: { pagina: '/producto.html', marca: 'Going Nutrición', titulo: 'Gel Energético {sabor} Going', sabores: ['Café'], foto: 'assets/going/gel-cafe-colombia-v2.webp' }
   },
   going_granada: {
     name: 'Going Gel Granada', brand: 'going', mini: 'assets/calculadora/going-gel-granada-v2.webp',

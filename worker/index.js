@@ -99,6 +99,12 @@ async function enrutar(request, env, ctx) {
   if (url.pathname === '/navidad.html' || url.pathname === '/navidad') {
     return Response.redirect(new URL('/kits.html' + url.search, url).toString(), 301);
   }
+  // El gel de Café tenía ficha propia (hasta 2026-12-29): ahora es un sabor más de la ficha de geles Going.
+  if (url.pathname === '/producto-going-gel-cafe.html') {
+    const destino = new URL('/producto.html' + url.search, url);
+    destino.searchParams.set('flavor', 'Café');
+    return Response.redirect(destino.toString(), 301);
+  }
   if (url.pathname === '/marketing' || url.pathname === '/marketing/') {
     return Response.redirect(new URL('/marketing.html', url).toString(), 302);
   }
