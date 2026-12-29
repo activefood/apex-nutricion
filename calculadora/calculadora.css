@@ -312,7 +312,7 @@ fieldset.calc-group .calc-check{ margin-bottom: 0; font-size: 14px; font-weight:
   .calc-wizard [data-step]:not(.is-current){ display: none; }
   .calc-wizard .calc-card.is-empty{ display: none; }
   /* El título de cada tarjeta lo reemplaza el encabezado del paso (queda para lectores de pantalla) */
-  .calc-wizard .calc-card-title{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .calc-wizard .calc-card-title, .calc-wizard fieldset.calc-card > .calc-card-title{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
   .calc-wizard .calc-wiz-nav{ display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
   .calc-wiz-nav .btn{ flex: 1 1 0; min-height: 48px; }
