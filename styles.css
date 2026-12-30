@@ -3487,6 +3487,39 @@ button.pill:hover{ border-color: var(--ink); }
   .feliz-txt p{ margin: var(--sp-3) auto var(--sp-4); max-width: none; font-size: 14.5px; line-height: 1.4; }
 }
 
+/* Banners "Hábitos 2027" (2026-12-30): portada + 4 hábitos. Las fotos del dueño son pequeñas (~375 px): se muestran a su tamaño, no a sangre, sobre la misma foto difuminada. En celular, foto arriba y texto abajo. */
+.hero-slide--habito{ position: relative; overflow: hidden; background: #14120F; color: #fff; border-bottom: 6px solid var(--accent); }
+.hero-slide--habito::before{ content: ""; position: absolute; inset: -20px; background: linear-gradient(90deg, rgba(20,18,15,.9), rgba(20,18,15,.6)), var(--fondo) 50% / cover; }
+.hero-slide--habito .container{ position: relative; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-7); height: 100%; box-sizing: border-box; }
+.habito-foto{ display: block; width: 360px; height: 400px; object-fit: cover; border-radius: var(--r-control); }
+.habito-txt .habito-etq{ color: #fff; }
+.habito-etq{ display: flex; align-items: center; gap: 12px; margin-bottom: var(--sp-4); font-size: 22px; line-height: 1.2; }
+.habito-etq b{ padding: 5px 11px; border: 1.5px solid #fff; font-weight: 800; text-transform: uppercase; }
+.habito-txt h2{ max-width: 620px; font: 400 clamp(46px, 5.2vw, 72px)/1.08 var(--font-head); letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+.habito-txt h2 em{ display: block; font-style: normal; font-size: 1.7em; line-height: 1; color: var(--accent); }
+.hero-slide--habito-portada h2{ font-size: clamp(34px, 3.9vw, 54px); }
+.hero-slide--habito-portada h2 span{ display: block; }
+.habito-txt h2 .habito-no{ color: rgba(255,255,255,.72); }
+.habito-p{ margin-top: var(--sp-3); font-size: 20px; line-height: 1.45; color: rgba(255,255,255,.92); }
+.habito-txt .btn{ margin-top: var(--sp-5); }
+@media (max-width: 1024px){
+  .habito-foto{ width: 288px; height: 320px; }
+  .habito-txt h2{ font-size: 40px; }
+  .hero-slide--habito-portada h2{ font-size: 31px; }
+  .habito-etq{ font-size: 18px; }
+  .habito-p{ font-size: 17px; }
+}
+@media (max-width: 640px){
+  .hero-slide--habito .container{ display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: stretch; gap: 0; aspect-ratio: auto; max-height: none; padding: 0; }
+  .habito-foto{ width: 100%; height: auto; flex: 1 1 0; min-height: 230px; border-radius: 0; object-position: 50% var(--pos, 30%); }
+  .habito-txt{ padding: var(--sp-4) 20px var(--sp-5); text-align: center; }
+  .habito-etq{ justify-content: center; margin-bottom: var(--sp-3); font-size: 16px; }
+  .habito-txt h2{ font-size: clamp(29px, 8.7vw, 40px); }
+  .hero-slide--habito-portada h2{ font-size: clamp(22px, 6.7vw, 30px); }
+  .habito-p{ margin-top: var(--sp-2); font-size: 15px; }
+  .habito-txt .btn{ margin-top: var(--sp-4); }
+}
+
 /* Banner "Cinco marcas en un solo sitio" (2026-12-22): fondo tinta, frase grande y los cinco logos en fila, cada uno a su página. En celular los logos van en dos filas (3 + 2). */
 .hero-slide--cinco{ background: var(--ink); color: #fff; border-bottom: 6px solid var(--accent); }
 .hero-slide--cinco .container{ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-content: center; justify-items: center; gap: var(--sp-7); height: 100%; box-sizing: border-box; text-align: center; }
