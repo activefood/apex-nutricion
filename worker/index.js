@@ -19,6 +19,7 @@ export default {
       ctx.waitUntil(sincronizarVentasGa4(env));
       ctx.waitUntil(sincronizarMarketing(env, false));
       ctx.waitUntil(relacionarPedidos(env));
+      if (REPOSICION_HORAS.indexOf(new Date(event.scheduledTime).getUTCHours()) !== -1) ctx.waitUntil(enviarReposicionAutomatica(env));
     }
   }
 };
@@ -538,18 +539,19 @@ function filaLogo() {
   return '<tr><td align="center" style="padding:22px 20px 18px;background:#FFFFFF"><a href="' + SITIO + '"><img src="' + SITIO + '/assets/logo-apex.png" alt="Apex Nutrición" width="150" style="display:block;width:150px;max-width:60%;height:auto;border:0"></a></td></tr>';
 }
 
+// Los fondos llevan también bgcolor: hay programas de correo que quitan el color puesto solo en el estilo.
 // Banda de título en verde Apex sólido (texto real, sin imagen) y franja negra con los logos de las 5 marcas: piezas comunes de los correos.
 function filaBandaTitulo(eyebrow, titulo) {
-  return '<tr><td class="rp" style="background:#D8F24C;padding:30px 36px 26px"><p style="margin:0 0 8px;font-family:' + FUENTE_CORREO + ';font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#14120F">' + htmlEscapar(eyebrow) + '</p>' +
+  return '<tr><td class="rp" bgcolor="#D8F24C" style="background-color:#D8F24C;padding:30px 36px 26px"><p style="margin:0 0 8px;font-family:' + FUENTE_CORREO + ';font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#14120F">' + htmlEscapar(eyebrow) + '</p>' +
     '<h1 class="h1" style="margin:0;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:34px;line-height:1.1;letter-spacing:.04em;text-transform:uppercase;color:#14120F">' + titulo + '</h1></td></tr>' +
-    '<tr><td style="background:#14120F;font-size:0;line-height:0;height:6px">&nbsp;</td></tr>';
+    '<tr><td bgcolor="#14120F" style="background-color:#14120F;font-size:0;line-height:0;height:6px">&nbsp;</td></tr>';
 }
 function filaMarcas() {
-  return '<tr><td style="background:#14120F;padding:22px 20px"><img src="' + SITIO + '/assets/email/marcas-tinta.png" alt="Going, Probar, Skratch Labs, SaltStick y Honey Stinger" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;margin:0 auto"></td></tr>';
+  return '<tr><td bgcolor="#14120F" style="background-color:#14120F;padding:22px 20px"><img src="' + SITIO + '/assets/email/marcas-tinta.png" alt="Going, Probar, Skratch Labs, SaltStick y Honey Stinger" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;margin:0 auto"></td></tr>';
 }
 function botonCorreo(href, texto, fondo) {
   const lima = fondo !== 'tinta';
-  return '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:' + (lima ? '#D8F24C' : '#14120F') + ';border:2px solid #14120F"><a href="' + href + '" style="display:inline-block;padding:14px 30px;font-family:' + FUENTE_CORREO + ';font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:' + (lima ? '#14120F' : '#FFFFFF') + ';text-decoration:none">' + texto + '</a></td></tr></table>';
+  return '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="' + (lima ? '#D8F24C' : '#14120F') + '" style="background-color:' + (lima ? '#D8F24C' : '#14120F') + ';border:2px solid #14120F"><a href="' + href + '" style="display:inline-block;padding:14px 30px;font-family:' + FUENTE_CORREO + ';font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:' + (lima ? '#14120F' : '#FFFFFF') + ';text-decoration:none">' + texto + '</a></td></tr></table>';
 }
 
 // Correo de bienvenida: imagen principal en verde Apex sólido con el 10%, UNA frase corta, un botón y la franja de las 5 marcas. Sin código.
@@ -761,22 +763,86 @@ async function handleReponer(request, env, url) {
   return res;
 }
 
+// Recomendaciones al final del correo de reposición (pedido del dueño, 2026-12-31): 2 geles Going y 2 barras Probar, sin repetir los sabores que el cliente ya lleva en su pedido.
+// Si un sabor se agota, se quita de esta lista.
+const REPOSICION_GELES = [
+  { sabor: 'Fresa Banano', busca: 'fresa banano', foto: 'gel-fresa-banano', ruta: '/producto.html?flavor=Fresa%20Banano' },
+  { sabor: 'Guayaba', busca: 'guayaba', foto: 'gel-guayaba', ruta: '/producto.html?flavor=Guayaba' },
+  { sabor: 'Granada', busca: 'granada', foto: 'gel-granada', ruta: '/producto.html?flavor=Granada' },
+  { sabor: 'Café', busca: 'café', foto: 'gel-cafe', ruta: '/producto.html?flavor=Caf%C3%A9' }
+];
+const REPOSICION_BARRAS = [
+  { sabor: 'Cookie Dough', busca: 'cookie dough', foto: 'barra-cookie-dough', ruta: '/producto-probar-barra.html?flavor=Cookie%20Dough' },
+  { sabor: 'Peanut Butter Chocolate', busca: 'peanut butter chocolate', foto: 'barra-peanut-butter-chocolate', ruta: '/producto-probar-barra.html?flavor=Peanut%20Butter%20Chocolate' },
+  { sabor: 'Sea Salt Caramel', busca: 'sea salt caramel', foto: 'barra-sea-salt-caramel', ruta: '/producto-probar-barra.html?flavor=Sea%20Salt%20Caramel' }
+];
+function elegirRecomendados(opciones, tipo, items) {
+  const llevados = (items || []).map(function (i) { return String(i.name || '').toLowerCase(); }).filter(function (n) { return n.indexOf(tipo) !== -1; });
+  const nuevos = opciones.filter(function (o) { return !llevados.some(function (n) { return n.indexOf(o.busca) !== -1; }); });
+  return (nuevos.length >= 2 ? nuevos : opciones).slice(0, 2);   // si ya los lleva casi todos, se muestran los primeros
+}
+function filasRecomendados(titulo, frase, prefijo, boton, lista) {
+  const celda = function (o, izquierda) {
+    const enlace = enlaceSitio(o.ruta, 'reposicion');
+    return '<td width="50%" valign="top" style="padding:' + (izquierda ? '0 7px 0 0' : '0 0 0 7px') + '"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:2px solid #14120F">' +
+      '<tr><td align="center" style="padding:14px 10px 6px"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/repo-' + o.foto + '.jpg" alt="' + prefijo + ' ' + o.sabor + '" width="220" style="display:block;width:100%;max-width:220px;height:auto;border:0;margin:0 auto"></a></td></tr>' +
+      '<tr><td align="center" valign="middle" height="44" style="height:44px;padding:4px 8px 10px;font-family:' + FUENTE_CORREO + ';font-size:15px;line-height:1.3;font-weight:800;color:#14120F">' + o.sabor + '</td></tr>' +
+      '<tr><td align="center" bgcolor="#14120F" style="background-color:#14120F"><a href="' + enlace + '" style="display:block;padding:14px 6px;font-family:' + FUENTE_CORREO + ';font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFFFFF;text-decoration:none">' + boton + '</a></td></tr></table></td>';
+  };
+  return '<tr><td class="rp" style="padding:22px 36px 12px;font-family:' + FUENTE_CORREO + ';color:#14120F"><p style="margin:0 0 3px;font-size:18px;line-height:1.3;font-weight:800">' + titulo + '</p><p style="margin:0;font-size:15px;line-height:1.45;color:#444444">' + frase + '</p></td></tr>' +
+    '<tr><td class="rp" style="padding:0 36px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + celda(lista[0], true) + celda(lista[1], false) + '</tr></table></td></tr>';
+}
+
 // Correo "¡Tenemos tu reposición lista!": lista el pedido anterior y el botón abre el carrito armado.
 function correoReposicion(nombre, token, items, clave, prueba) {
   const primero = String(nombre || '').trim().split(/\s+/)[0] || '';
   const enlace = SITIO + '/carrito.html?rep=' + token + '&utm_source=newsletter&utm_medium=email&utm_campaign=reposicion';
   const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
   const lista = (items || []).slice(0, 12).map(function (i) { return { name: String(i.name || '').slice(0, 120), q: Number(i.quantity) || 1 }; });
+  const geles = elegirRecomendados(REPOSICION_GELES, 'gel', items), barras = elegirRecomendados(REPOSICION_BARRAS, 'barra', items);
   const fil = lista.map(function (i) { return '<tr><td style="padding:9px 0;border-top:1px solid #DDDDDD;font-family:' + FUENTE_CORREO + ';font-size:15px;color:#14120F">' + htmlEscapar(i.name) + '</td><td style="padding:9px 0 9px 12px;border-top:1px solid #DDDDDD;font-family:' + FUENTE_CORREO + ';font-size:15px;font-weight:700;color:#14120F;white-space:nowrap" align="right">× ' + i.q + '</td></tr>'; }).join('');
   const filas = filaLogo() + filaBandaTitulo('Tu reposición', '¡Tenemos tu reposición lista!') +
     '<tr><td class="rp" style="padding:24px 36px 6px;font-family:' + FUENTE_CORREO + '"><p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#222222">Hola' + (primero ? ' ' + htmlEscapar(primero) : '') + ', entra con el botón: tu carrito ya está armado con tu pedido anterior y tus datos puestos, listo para enviar.</p>' +
     (fil ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px">' + fil + '<tr><td colspan="2" style="border-top:1px solid #DDDDDD;font-size:0;line-height:0">&nbsp;</td></tr></table>' : '') + '</td></tr>' +
     '<tr><td class="rp" align="center" style="padding:18px 36px 10px">' + botonCorreo(enlace, 'Ver mi carrito') + '</td></tr>' +
-    '<tr><td class="rp" align="center" style="padding:6px 36px 32px;font-family:' + FUENTE_CORREO + ';font-size:13px;line-height:1.5;color:#666666">Puedes cambiar cantidades, corregir tus datos o agregar productos antes de enviar el pedido.</td></tr>' + filaMarcas();
+    '<tr><td class="rp" align="center" style="padding:6px 36px 32px;font-family:' + FUENTE_CORREO + ';font-size:13px;line-height:1.5;color:#666666">Puedes cambiar cantidades, corregir tus datos o agregar productos antes de enviar el pedido.</td></tr>' +
+    '<tr><td class="rp" bgcolor="#D8F24C" style="background-color:#D8F24C;border-top:6px solid #14120F;padding:24px 36px 22px"><h2 class="h1" style="margin:0;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:30px;line-height:1.15;letter-spacing:.04em;text-transform:uppercase;color:#14120F">Súmale a tu pedido</h2></td></tr>' +
+    filasRecomendados('Geles energéticos Going', 'Energía rápida durante el entrenamiento.', 'Gel energético Going', 'Ver gel', geles) +
+    filasRecomendados('Barras de proteína Probar', '20 g de proteína vegetal para después de entrenar.', 'Barra de proteína Probar', 'Ver barra', barras) +
+    '<tr><td style="font-size:0;line-height:0;height:26px">&nbsp;</td></tr>' + filaMarcas();
   const html = correoMarco('Tu carrito ya está armado con tu pedido anterior, listo para enviar.', filas, baja);
   const texto = '¡Tenemos tu reposición lista!\n\nHola' + (primero ? ' ' + primero : '') + ', entra y encontrarás tu carrito armado con tu pedido anterior y tus datos puestos, listo para enviar:\n' + enlace + '\n\n' +
-    lista.map(function (i) { return '- ' + i.name + ' x' + i.q; }).join('\n') + '\n\nPuedes cambiar cantidades, corregir tus datos o agregar productos antes de enviar el pedido.\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
+    lista.map(function (i) { return '- ' + i.name + ' x' + i.q; }).join('\n') + '\n\nPuedes cambiar cantidades, corregir tus datos o agregar productos antes de enviar el pedido.\n\nSúmale a tu pedido:\n' +
+    geles.map(function (o) { return '- Gel energético Going ' + o.sabor + ': ' + enlaceSitio(o.ruta, 'reposicion'); }).concat(barras.map(function (o) { return '- Barra de proteína Probar ' + o.sabor + ': ' + enlaceSitio(o.ruta, 'reposicion'); })).join('\n') +
+    '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
   return { asunto: (prueba ? '[PRUEBA] ' : '') + '¡Tenemos tu reposición lista!', html: html, texto: texto, baja: baja };
+}
+
+// Reposición automática (pedido del dueño, 2026-12-31): 25 días después del cierre de su última compra (cuando se confirma en el panel) al cliente suscrito le sale solo este correo, una vez por
+// compra. Va con la tarea de cada hora, todos los días a las 10:17, 11:17 y 12:17 en Caracas, de a pocos para no pasar el límite de llamadas del Worker; las dos últimas también reintentan
+// lo que falló. Quién toca lo decide la base (reposicion_automatica_candidatos).
+const REPOSICION_AUTOMATICA = false;   // apagado hasta que el dueño lo active (antes hay que crear la función de la base)
+const REPOSICION_DIAS = 25;
+const REPOSICION_HORAS = [14, 15, 16];   // UTC
+const REPOSICION_LOTE = 5;
+async function enviarReposicionAutomatica(env) {
+  try {
+    if (!REPOSICION_AUTOMATICA || env.NEWSLETTER_AVISOS !== 'on' || !env.RESEND_API_KEY) return { omitido: true };
+    const lista = await supabaseRpc(env, 'reposicion_automatica_candidatos', { p_dias: REPOSICION_DIAS, p_limite: REPOSICION_LOTE });
+    let enviados = 0, fallos = 0;
+    for (const c of (Array.isArray(lista) ? lista : [])) {
+      let estado = 'enviado', detalle = null;
+      try {
+        const e = await supabaseRpc(env, 'reposicion_crear_enlace', { p_email: c.email, p_oc: c.oc, p_canal: 'correo' });
+        if (!e || e.ok !== true) throw new Error('sin enlace');
+        await enviarCorreoNewsletter(env, c.email, Object.assign(correoReposicion(c.nombre, e.enlace, c.items, c.clave, false), { unico: 'reposicion/' + c.oc + '/' + c.clave }));
+        enviados++;
+      } catch (err) { fallos++; estado = 'error'; detalle = String(err).slice(0, 200); console.error('[reposicion] automática: ' + detalle); }
+      await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: '/carrito.html', p_estado: estado, p_detalle: detalle, p_tipo: 'reposicion' });   // si no se puede anotar, se detiene
+      await new Promise(function (ok) { setTimeout(ok, 400); });   // Resend limita los correos por segundo
+    }
+    return { enviados: enviados, fallos: fallos };
+  } catch (err) { console.error('[reposicion] automática: ' + String(err)); return { error: true }; }
 }
 
 /* ---------- /api/get-reviews ----------

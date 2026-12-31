@@ -108,6 +108,8 @@ Estructura del de bienvenida (`correoBienvenida`, con `correoMarco` / `filaLogo`
 
 **SaltStick: el sabor va** (`correoSaltstick`, jueves 2027-01-07): franja verde Apex con el logo arriba y debajo el arte de la marca en su rojo (#E52E2D) y tipografía Outfit, solo en este correo (pedido del dueño). Imágenes `assets/email/saltstick-*.jpg`; la lista "Va" es texto real.
 
+**Reposición** (`correoReposicion`, diseño aprobado 2026-12-31): arriba el pedido anterior y "Ver mi carrito"; debajo la banda verde liso "Súmale a tu pedido" con 2 geles Going y 2 barras Probar en tarjetas blancas con borde de tinta y botón negro (`filasRecomendados`, imágenes `assets/email/repo-*.jpg`), sin repetir sabores que el cliente ya lleva y sin precios. Si un sabor se agota, quitarlo de `REPOSICION_GELES` / `REPOSICION_BARRAS`. El envío automático a los 25 días del cierre de la compra está preparado pero apagado (`REPOSICION_AUTOMATICA`).
+
 ## Panel de pedidos (panel.html) — pantalla interna
 
 No es parte de la tienda: lo usa quien recibe los pedidos (antes lo hacía un bot de Telegram). Tiene su propio
