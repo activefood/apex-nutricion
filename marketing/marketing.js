@@ -364,7 +364,7 @@
     b.disabled = true;
     try {
       if(DEMO) await new Promise(function(ok){ setTimeout(ok, 500); });
-      else await api('reposicion-prueba', { method: 'POST', body: JSON.stringify({ email: em }) });
+      else await api('reposicion-prueba', { method: 'POST', body: JSON.stringify({ email: em, tipo: $('repo-prueba-tipo').value }) });
       toast('Listo, revisa tu correo (y la carpeta de spam).');
     } catch(err){
       if(err.auth) mostrarLogin('La sesión se cerró. Entra otra vez.'); else toast(err.message || 'No se pudo enviar la prueba.', true);

@@ -735,6 +735,10 @@ async function guardarExtraPedido(env, oc, x) {
 }
 
 const REPOSICION_ENLACE_EJEMPLO = '0'.repeat(32);
+const REPOSICION_ENLACE_EJEMPLO_PROTEINA = '0'.repeat(31) + '1';
+const REPOSICION_CARRITO_EJEMPLO_PROTEINA = [
+  { name: 'Proteína en Polvo Chocolate Going', brand: 'Going', variant: 'presentación de 600 g', photo: SITIO + '/assets/going/proteina-tarro-chocolate.webp', unitPrice: 32, quantity: 1, family: null, tiers: null, kit: false }
+];
 const REPOSICION_CARRITO_EJEMPLO = [
   { name: 'Hidratante Uva Going', brand: 'Going', variant: '', photo: SITIO + '/assets/going/hidratante-sobre-uva.webp?v=2', unitPrice: 1.61, quantity: 12, family: '/producto-going-hidratante.html', tiers: [{ units: 1, unitPrice: 1.79 }, { units: 6, unitPrice: 1.68 }, { units: 12, unitPrice: 1.65 }, { units: 24, unitPrice: 1.61 }], kit: false },
   { name: 'Hidratante Coco Going', brand: 'Going', variant: '', photo: SITIO + '/assets/going/hidratante-sobre-coco.webp?v=2', unitPrice: 1.61, quantity: 12, family: '/producto-going-hidratante.html', tiers: [{ units: 1, unitPrice: 1.79 }, { units: 6, unitPrice: 1.68 }, { units: 12, unitPrice: 1.65 }, { units: 24, unitPrice: 1.61 }], kit: false }
@@ -747,9 +751,9 @@ async function handleReponer(request, env, url) {
   } catch (err) { /* sin limitador: sigue */ }
   const t = url.searchParams.get('t') || '';
   if (!/^[0-9a-f]{32}$/.test(t)) return json({ ok: false, error: 'Enlace no válido' }, 400);
-  // Enlace del correo de PRUEBA cuando todavía no hay pedidos reales con carrito guardado: arma un carrito de ejemplo (no es de ningún cliente) para ver el recorrido completo.
-  if (t === REPOSICION_ENLACE_EJEMPLO) {
-    const res0 = json({ ok: true, ejemplo: true, carrito: REPOSICION_CARRITO_EJEMPLO, cliente: { nombre: 'Cliente de prueba', telefono: '+58 414 0000000', estado: 'Distrito Capital', zona: 'Chacao', ci: '', agencia: '' } }, 200);
+  // Enlaces de los correos de PRUEBA: arman un carrito de ejemplo (no es de ningún cliente) para ver el recorrido completo.
+  if (t === REPOSICION_ENLACE_EJEMPLO || t === REPOSICION_ENLACE_EJEMPLO_PROTEINA) {
+    const res0 = json({ ok: true, ejemplo: true, carrito: t === REPOSICION_ENLACE_EJEMPLO ? REPOSICION_CARRITO_EJEMPLO : REPOSICION_CARRITO_EJEMPLO_PROTEINA, cliente: { nombre: 'Cliente de prueba', telefono: '+58 414 0000000', estado: 'Distrito Capital', zona: 'Chacao', ci: '', agencia: '' } }, 200);
     res0.headers.set('Cache-Control', 'no-store'); res0.headers.set('X-Robots-Tag', 'noindex');
     return res0;
   }
@@ -776,21 +780,48 @@ const REPOSICION_BARRAS = [
   { sabor: 'Peanut Butter Chocolate', busca: 'peanut butter chocolate', foto: 'barra-peanut-butter-chocolate', ruta: '/producto-probar-barra.html?flavor=Peanut%20Butter%20Chocolate' },
   { sabor: 'Sea Salt Caramel', busca: 'sea salt caramel', foto: 'barra-sea-salt-caramel', ruta: '/producto-probar-barra.html?flavor=Sea%20Salt%20Caramel' }
 ];
+// Si en el pedido va la proteína de 600 g, el mismo correo recomienda otros productos (pedido del dueño, 2026-12-31): los 3 sabores del hidratante de 300 g y las 2 barras Going.
+const REPOSICION_HIDRATANTES = [
+  { sabor: 'Uva', foto: 'hidratante-uva', ruta: '/producto-going-hidratante-tarro.html?flavor=Uva' },
+  { sabor: 'Coco', foto: 'hidratante-coco', ruta: '/producto-going-hidratante-tarro.html?flavor=Coco' },
+  { sabor: 'Pitaya', foto: 'hidratante-pitaya', ruta: '/producto-going-hidratante-tarro.html?flavor=Pitaya' }
+];
+const REPOSICION_BARRAS_GOING = [
+  { sabor: 'Chocolate', foto: 'barra-going-chocolate', ruta: '/producto-going-barra.html?flavor=Chocolate' },
+  { sabor: 'Frutos Rojos', foto: 'barra-going-frutos-rojos', ruta: '/producto-going-barra.html?flavor=Frutos%20Rojos' }
+];
+// El carrito guarda el mismo nombre para el sobre y para la de 600 g: se distinguen por la foto.
+function esProteina600(i) { return /proteina-tarro/.test(String(i.photo || '')) || /^prote.na.*600 ?g/i.test(String(i.name || '')); }
 function elegirRecomendados(opciones, tipo, items) {
   const llevados = (items || []).map(function (i) { return String(i.name || '').toLowerCase(); }).filter(function (n) { return n.indexOf(tipo) !== -1; });
   const nuevos = opciones.filter(function (o) { return !llevados.some(function (n) { return n.indexOf(o.busca) !== -1; }); });
   return (nuevos.length >= 2 ? nuevos : opciones).slice(0, 2);   // si ya los lleva casi todos, se muestran los primeros
 }
 function filasRecomendados(titulo, frase, prefijo, boton, lista) {
-  const celda = function (o, izquierda) {
+  const n = lista.length, ancho = Math.floor(100 / n) + '%', aire = (n > 2 ? 12 : 14) / n;   // 2 o 3 tarjetas por fila, todas del mismo ancho
+  const celda = function (o, k) {
     const enlace = enlaceSitio(o.ruta, 'reposicion');
-    return '<td width="50%" valign="top" style="padding:' + (izquierda ? '0 7px 0 0' : '0 0 0 7px') + '"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:2px solid #14120F">' +
+    return '<td width="' + ancho + '" valign="top" style="padding:0 ' + aire * (n - 1 - k) + 'px 0 ' + aire * k + 'px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:2px solid #14120F">' +
       '<tr><td align="center" style="padding:14px 10px 6px"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/repo-' + o.foto + '.jpg" alt="' + prefijo + ' ' + o.sabor + '" width="220" style="display:block;width:100%;max-width:220px;height:auto;border:0;margin:0 auto"></a></td></tr>' +
       '<tr><td align="center" valign="middle" height="44" style="height:44px;padding:4px 8px 10px;font-family:' + FUENTE_CORREO + ';font-size:15px;line-height:1.3;font-weight:800;color:#14120F">' + o.sabor + '</td></tr>' +
       '<tr><td align="center" bgcolor="#14120F" style="background-color:#14120F"><a href="' + enlace + '" style="display:block;padding:14px 6px;font-family:' + FUENTE_CORREO + ';font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFFFFF;text-decoration:none">' + boton + '</a></td></tr></table></td>';
   };
   return '<tr><td class="rp" style="padding:22px 36px 12px;font-family:' + FUENTE_CORREO + ';color:#14120F"><p style="margin:0 0 3px;font-size:18px;line-height:1.3;font-weight:800">' + titulo + '</p><p style="margin:0;font-size:15px;line-height:1.45;color:#444444">' + frase + '</p></td></tr>' +
-    '<tr><td class="rp" style="padding:0 36px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + celda(lista[0], true) + celda(lista[1], false) + '</tr></table></td></tr>';
+    '<tr><td class="rp" style="padding:0 36px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' + lista.map(celda).join('') + '</tr></table></td></tr>';
+}
+
+// Foto de cada producto del pedido anterior: solo imágenes del sitio. Los kits que cambiaron de foto usan la actual, y las de Navidad ya no se muestran.
+const REPOSICION_FOTO_ACTUAL = {
+  'assets/navidad/kit-geles.webp': 'assets/kits/kit-6-geles-v2.webp',
+  'assets/navidad/kit-hidratantes.webp': 'assets/kits/kit-6-hidratantes.webp',
+  'assets/kits/caja-3-sachets.webp': 'assets/kits/caja-3-sachets-v2.webp',
+  'assets/kits/kit-recharge.webp': 'assets/kits/kit-recharge-v2.webp'
+};
+function fotoReposicion(foto) {
+  const f = String(foto || '').replace(SITIO + '/', '');
+  if (!/^assets\/[a-z0-9/_-]+\.(webp|png|jpg)(\?v=\d+)?$/i.test(f)) return '';
+  const actual = REPOSICION_FOTO_ACTUAL[f.split('?')[0]] || f;
+  return actual.indexOf('assets/navidad/') === 0 ? '' : SITIO + '/' + actual;
 }
 
 // Correo "¡Tenemos tu reposición lista!": lista el pedido anterior y el botón abre el carrito armado.
@@ -798,22 +829,32 @@ function correoReposicion(nombre, token, items, clave, prueba) {
   const primero = String(nombre || '').trim().split(/\s+/)[0] || '';
   const enlace = SITIO + '/carrito.html?rep=' + token + '&utm_source=newsletter&utm_medium=email&utm_campaign=reposicion';
   const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
-  const lista = (items || []).slice(0, 12).map(function (i) { return { name: String(i.name || '').slice(0, 120), q: Number(i.quantity) || 1 }; });
-  const geles = elegirRecomendados(REPOSICION_GELES, 'gel', items), barras = elegirRecomendados(REPOSICION_BARRAS, 'barra', items);
-  const fil = lista.map(function (i) { return '<tr><td style="padding:9px 0;border-top:1px solid #DDDDDD;font-family:' + FUENTE_CORREO + ';font-size:15px;color:#14120F">' + htmlEscapar(i.name) + '</td><td style="padding:9px 0 9px 12px;border-top:1px solid #DDDDDD;font-family:' + FUENTE_CORREO + ';font-size:15px;font-weight:700;color:#14120F;white-space:nowrap" align="right">× ' + i.q + '</td></tr>'; }).join('');
-  const filas = filaLogo() + filaBandaTitulo('Tu reposición', '¡Tenemos tu reposición lista!') +
+  const lista = (items || []).slice(0, 12).map(function (i) { const p6 = esProteina600(i); return { name: String(i.name || '').slice(0, 120) + (p6 && !/600 ?g/.test(i.name) ? ' — 600\u00a0g' : ''), q: Number(i.quantity) || 1, foto: fotoReposicion(i.photo), lado: p6 ? 120 : 72 }; });
+  const proteina = (items || []).some(esProteina600);
+  const grupos = proteina ? [
+    ['Hidratante Going 300 g', 'Repón electrolitos en cada entrenamiento.', 'Hidratante Going 300 g', 'Ver', REPOSICION_HIDRATANTES],
+    ['Barras Endurance Going', '32 g de carbohidratos para tus entrenamientos largos.', 'Barra Endurance Going', 'Ver barra', REPOSICION_BARRAS_GOING]
+  ] : [
+    ['Geles energéticos Going', 'Energía rápida durante el entrenamiento.', 'Gel energético Going', 'Ver gel', elegirRecomendados(REPOSICION_GELES, 'gel', items)],
+    ['Barras de proteína Probar', '20 g de proteína vegetal para después de entrenar.', 'Barra de proteína Probar', 'Ver barra', elegirRecomendados(REPOSICION_BARRAS, 'barra', items)]
+  ];
+  const celda = 'padding:10px 0;border-top:1px solid #DDDDDD;font-family:' + FUENTE_CORREO + ';font-size:15px;line-height:1.35;color:#14120F';
+  const fil = lista.map(function (i) {
+    return '<tr>' + (i.foto ? '<td width="' + (i.lado + 12) + '" valign="middle" style="' + celda + '"><img src="' + htmlEscapar(i.foto) + '" alt="" width="' + i.lado + '" height="' + i.lado + '" style="display:block;width:' + i.lado + 'px;height:' + i.lado + 'px;object-fit:contain;border:0"></td>' : '') +
+      '<td' + (i.foto ? '' : ' colspan="2"') + ' valign="middle" style="' + celda + '">' + htmlEscapar(i.name) + '</td><td valign="middle" align="right" style="' + celda + ';padding-left:12px;font-weight:700;white-space:nowrap">× ' + i.q + '</td></tr>';
+  }).join('');
+  const filas = filaLogo() + filaBandaTitulo(proteina ? 'Tu proteína Going' : 'Tu reposición', '¡Tenemos tu reposición lista!') +
     '<tr><td class="rp" style="padding:24px 36px 6px;font-family:' + FUENTE_CORREO + '"><p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#222222">Hola' + (primero ? ' ' + htmlEscapar(primero) : '') + ', entra con el botón: tu carrito ya está armado con tu pedido anterior y tus datos puestos, listo para enviar.</p>' +
-    (fil ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px">' + fil + '<tr><td colspan="2" style="border-top:1px solid #DDDDDD;font-size:0;line-height:0">&nbsp;</td></tr></table>' : '') + '</td></tr>' +
+    (fil ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px">' + fil + '<tr><td colspan="3" style="border-top:1px solid #DDDDDD;font-size:0;line-height:0">&nbsp;</td></tr></table>' : '') + '</td></tr>' +
     '<tr><td class="rp" align="center" style="padding:18px 36px 10px">' + botonCorreo(enlace, 'Ver mi carrito') + '</td></tr>' +
     '<tr><td class="rp" align="center" style="padding:6px 36px 32px;font-family:' + FUENTE_CORREO + ';font-size:13px;line-height:1.5;color:#666666">Puedes cambiar cantidades, corregir tus datos o agregar productos antes de enviar el pedido.</td></tr>' +
     '<tr><td class="rp" bgcolor="#D8F24C" style="background-color:#D8F24C;border-top:6px solid #14120F;padding:24px 36px 22px"><h2 class="h1" style="margin:0;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:30px;line-height:1.15;letter-spacing:.04em;text-transform:uppercase;color:#14120F">Súmale a tu pedido</h2></td></tr>' +
-    filasRecomendados('Geles energéticos Going', 'Energía rápida durante el entrenamiento.', 'Gel energético Going', 'Ver gel', geles) +
-    filasRecomendados('Barras de proteína Probar', '20 g de proteína vegetal para después de entrenar.', 'Barra de proteína Probar', 'Ver barra', barras) +
+    grupos.map(function (g) { return filasRecomendados.apply(null, g); }).join('') +
     '<tr><td style="font-size:0;line-height:0;height:26px">&nbsp;</td></tr>' + filaMarcas();
   const html = correoMarco('Tu carrito ya está armado con tu pedido anterior, listo para enviar.', filas, baja);
   const texto = '¡Tenemos tu reposición lista!\n\nHola' + (primero ? ' ' + primero : '') + ', entra y encontrarás tu carrito armado con tu pedido anterior y tus datos puestos, listo para enviar:\n' + enlace + '\n\n' +
     lista.map(function (i) { return '- ' + i.name + ' x' + i.q; }).join('\n') + '\n\nPuedes cambiar cantidades, corregir tus datos o agregar productos antes de enviar el pedido.\n\nSúmale a tu pedido:\n' +
-    geles.map(function (o) { return '- Gel energético Going ' + o.sabor + ': ' + enlaceSitio(o.ruta, 'reposicion'); }).concat(barras.map(function (o) { return '- Barra de proteína Probar ' + o.sabor + ': ' + enlaceSitio(o.ruta, 'reposicion'); })).join('\n') +
+    grupos.map(function (g) { return g[4].map(function (o) { return '- ' + g[2] + ' ' + o.sabor + ': ' + enlaceSitio(o.ruta, 'reposicion'); }).join('\n'); }).join('\n') +
     '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
   return { asunto: (prueba ? '[PRUEBA] ' : '') + '¡Tenemos tu reposición lista!', html: html, texto: texto, baja: baja };
 }
@@ -1954,20 +1995,13 @@ async function handleMarketing(request, env, url) {
     try { b = (await readJsonBody(request)).payload; } catch (err) { return panelJson({ ok: false, error: 'Bad JSON' }, 400); }
     const para = b && typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!para || para.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(para)) return panelJson({ ok: false, error: 'Escribe un correo válido.' }, 400);
-    // Con un cliente real (el primero de la lista) la prueba abre un carrito de verdad; sin clientes, sale un ejemplo.
-    let correo, real = false;
-    try {
-      const lista = await supabaseRpc(env, 'reposicion_candidatos', { p_limite: 1 });
-      const c = Array.isArray(lista) && lista[0];
-      if (c) {
-        const e = await supabaseRpc(env, 'reposicion_crear_enlace', { p_email: para, p_oc: c.oc, p_canal: 'prueba' });
-        if (e && e.ok === true) { correo = correoReposicion(c.nombre, e.enlace, c.items, '0'.repeat(32), true); real = true; }
-      }
-    } catch (err) { /* cae al ejemplo */ }
-    if (!correo) correo = correoReposicion('Cliente', REPOSICION_ENLACE_EJEMPLO, [{ name: 'Hidratante Uva Going', quantity: 12 }, { name: 'Hidratante Coco Going', quantity: 12 }], '0'.repeat(32), true);
+    // La prueba usa siempre un pedido de ejemplo: nunca el nombre ni los datos de un cliente.
+    const correo = b.tipo === 'proteina'
+      ? correoReposicion('Cliente', REPOSICION_ENLACE_EJEMPLO_PROTEINA, REPOSICION_CARRITO_EJEMPLO_PROTEINA, '0'.repeat(32), true)
+      : correoReposicion('Cliente', REPOSICION_ENLACE_EJEMPLO, REPOSICION_CARRITO_EJEMPLO, '0'.repeat(32), true);
     try { await enviarCorreoNewsletter(env, para, correo); }
     catch (err) { console.error('[marketing] prueba reposición: ' + String(err)); return panelJson({ ok: false, error: 'No se pudo enviar el correo de prueba.' }, 502); }
-    return panelJson({ ok: true, real: real });
+    return panelJson({ ok: true });
   }
 
   return panelJson({ ok: false, error: 'Not found' }, 404);
