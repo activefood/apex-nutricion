@@ -860,9 +860,9 @@ function correoReposicion(nombre, token, items, clave, prueba) {
 }
 
 // Reposición automática (pedido del dueño, 2026-12-31): 25 días después del cierre de su última compra (cuando se confirma en el panel) al cliente suscrito le sale solo este correo, una vez por
-// compra. Va con la tarea de cada hora, todos los días a las 10:17, 11:17 y 12:17 en Caracas, de a pocos para no pasar el límite de llamadas del Worker; las dos últimas también reintentan
+// compra, si compró hidratante Going (bolsa, sobres, cajas o kits de hidratantes) o la proteína de chocolate de 600 g. Va con la tarea de cada hora, todos los días a las 10:17, 11:17 y 12:17 en Caracas, de a pocos para no pasar el límite de llamadas del Worker; las dos últimas también reintentan
 // lo que falló. Quién toca lo decide la base (reposicion_automatica_candidatos).
-const REPOSICION_AUTOMATICA = false;   // apagado hasta que el dueño lo active (antes hay que crear la función de la base)
+const REPOSICION_AUTOMATICA = true;   // ponerlo en false lo apaga
 const REPOSICION_DIAS = 25;
 const REPOSICION_HORAS = [14, 15, 16];   // UTC
 const REPOSICION_LOTE = 5;
