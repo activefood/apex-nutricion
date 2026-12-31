@@ -1234,7 +1234,7 @@ function armarAppInstalable(){
       d = document.createElement('dialog');
       d.className = 'app-pasos';
       d.setAttribute('aria-labelledby', 'app-pasos-titulo');
-      d.innerHTML = '<img src="/assets/app/icon-192.png" alt="" width="56" height="56"><h2 class="h-28" id="app-pasos-titulo">Instala la app de Apex</h2>' +
+      d.innerHTML = '<img src="/assets/app/icon-192.png?v=2" alt="" width="56" height="56"><h2 class="h-28" id="app-pasos-titulo">Instala la app de Apex</h2>' +
         '<ol class="promo-steps">' + pasos().map(function(p){ return '<li><span>' + p + '</span></li>'; }).join('') + '</ol>' +
         '<button type="button" class="btn btn--primary" data-app-cerrar>Entendido</button>';
       document.body.appendChild(d);
@@ -1277,7 +1277,7 @@ function armarAppInstalable(){
     aviso = document.createElement('aside');
     aviso.className = 'aviso-app';
     aviso.setAttribute('aria-label', 'Instala la app de Apex');
-    aviso.innerHTML = '<img src="/assets/app/icon-192.png" alt="" width="48" height="48"><p><strong>Apex en tu teléfono</strong>Compra más rápido, sin buscar la página.</p>' +
+    aviso.innerHTML = '<img src="/assets/app/icon-192.png?v=2" alt="" width="48" height="48"><p><strong>Apex en tu teléfono</strong>Compra más rápido, sin buscar la página.</p>' +
       '<button type="button" class="btn btn--primary" data-app-si>Instalar</button><button type="button" class="aviso-app-cerrar" data-app-no aria-label="Cerrar">×</button>';
     aviso.querySelector('[data-app-si]').addEventListener('click', instalar);
     aviso.querySelector('[data-app-no]').addEventListener('click', function(){ descansar(30); });
