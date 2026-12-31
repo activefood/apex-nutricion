@@ -568,6 +568,28 @@ function correoBienvenida(clave, email, prueba) {
   return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Bienvenido a Apex Nutrición', html: html, texto: texto, baja: baja };
 }
 
+// Saludo de Año Nuevo 2027 (campaña única a todos los suscriptores activos; se envía a mano desde el portal de Marketing). El arte va en tres imágenes con texto
+// alternativo (el cierre también: hay programas de correo que quitan los fondos de color y dejaban letras blancas sobre blanco); el mensaje es texto real. `hasta` evita que se mande por error cuando ya pasó la fecha.
+const CAMPANA_FELIZ = { tipo: 'feliz-2027', hasta: '2027-01-15T04:00:00Z', lote: 12 };
+function correoFeliz2027(clave, prueba) {
+  const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
+  const enlace = enlaceSitio('/kits.html', 'feliz_2027');
+  const mensaje = 'Gracias por entrenar con nosotros en 2026. Que este año te encuentre con salud, cerca de tu gente y con una meta que te ilusione cada mañana.';
+  const imagen = function (archivo, alt) {
+    return '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/' + archivo + '" alt="' + alt + '" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>';
+  };
+  const titulo = 'margin:0;font-family:' + FUENTE_TITULO + ';font-weight:400;line-height:1.2;letter-spacing:.02em;text-transform:uppercase';
+  const filas = imagen('feliz-2027-hero.jpg', 'Apex Nutrición: feliz año nuevo 2027') +
+    '<tr><td class="rp" align="center" style="padding:42px 45px 38px;background:#FFFFFF"><h1 class="h1" style="' + titulo + ';font-size:44px;color:#14120F">Nuestros mejores deseos</h1>' +
+    '<p style="margin:14px 0 0;font-family:' + FUENTE_CORREO + ';font-size:18px;line-height:1.55;color:#14120F">' + mensaje + '</p></td></tr>' +
+    imagen('feliz-2027-deseos.jpg', 'Para tu 2027 te deseamos salud, energía, descanso y compañía') +
+    imagen('feliz-2027-cierre.jpg', 'Más salud, metas más altas. Arma tu kit. Con cariño, el equipo de Apex Nutrición');
+  const html = correoMarco('Gracias por entrenar con nosotros en 2026. Nuestros mejores deseos para tu 2027.', filas, baja);
+  const texto = 'Feliz año nuevo 2027\n\n' + mensaje + '\n\nPara tu 2027 te deseamos salud, energía, descanso y compañía.\n\nArma tu kit: ' + enlace +
+    '\n\nCon cariño,\nel equipo de Apex Nutrición\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
+  return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Feliz 2027 de parte de Apex Nutrición', html: html, texto: texto, baja: baja };
+}
+
 // Bienvenida automática al suscribirse (solo a suscripciones nuevas; explica el 10% por dejar el correo). Un fallo se anota y no afecta a quien se suscribió.
 async function enviarBienvenida(env, email, clave) {
   try {
@@ -584,7 +606,8 @@ async function enviarCorreoNewsletter(env, para, c) {
   if (!env.RESEND_API_KEY) throw new Error('Falta RESEND_API_KEY');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    // c.unico (opcional): Resend descarta por 24 h un segundo envío con la misma clave, aunque se pulse dos veces.
+    headers: Object.assign({ 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, c.unico ? { 'Idempotency-Key': c.unico } : {}),
     body: JSON.stringify(Object.assign({ from: env.NEWSLETTER_DESDE || 'Apex Nutrición <hola@apexnutricionve.com>', to: [para], subject: c.asunto, html: c.html, text: c.texto,
       headers: { 'List-Unsubscribe': '<' + c.baja + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } },
       // Dónde llegan las respuestas (el dominio no tiene buzón propio): variable opcional NEWSLETTER_RESPONDER.
@@ -1730,7 +1753,7 @@ async function handleMarketing(request, env, url) {
     try { b = (await readJsonBody(request)).payload; } catch (err) { return panelJson({ ok: false, error: 'Bad JSON' }, 400); }
     const para = b && typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!para || para.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(para)) return panelJson({ ok: false, error: 'Escribe un correo válido.' }, 400);
-    const tipo = b && b.tipo === 'bienvenida' ? 'bienvenida' : 'semana';
+    const tipo = b && (b.tipo === 'bienvenida' || b.tipo === 'feliz2027') ? b.tipo : 'semana';
     const clavePrueba = '0'.repeat(32);
     const ejemplo = [
       { ruta: '/producto-going-hidratante.html', titulo: 'Hidratante Uva Going', imagen: SITIO + '/assets/going/hidratante-sobre-uva.webp?v=2' },
@@ -1738,13 +1761,43 @@ async function handleMarketing(request, env, url) {
       { ruta: '/categoria.html?cat=hidratacion', titulo: 'Toda la hidratación', imagen: null }
     ];
     try {
-      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : correoProductosSemana(ejemplo, clavePrueba, true));
+      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : correoProductosSemana(ejemplo, clavePrueba, true));
       try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: para, p_ruta: '/', p_estado: 'prueba', p_detalle: tipo, p_tipo: 'prueba' }); } catch (e2) { /* sin registro */ }
     } catch (err) {
       console.error('[marketing] correo de prueba: ' + String(err));
       return panelJson({ ok: false, error: 'No se pudo enviar el correo de prueba.' }, 502);
     }
     return panelJson({ ok: true });
+  }
+
+  // Campaña única (saludo 2027): GET dice cuántos faltan; POST manda un lote y dice cuántos quedan (el portal repite hasta terminar). Solo cantidades, sin correos.
+  if (route === 'newsletter-campana') {
+    if (request.method !== 'GET' && request.method !== 'POST') return panelJson({ ok: false, error: 'Method not allowed' }, 405);
+    const vencida = Date.now() > Date.parse(CAMPANA_FELIZ.hasta);
+    const leer = function (limite) { return supabaseRpc(env, 'newsletter_campana_candidatos', { p_tipo: CAMPANA_FELIZ.tipo, p_limite: limite }); };
+    if (request.method === 'GET') {
+      try { const r = await leer(0); return panelJson({ ok: true, pendientes: r.pendientes, enviados: r.enviados, vencida: vencida }); }
+      catch (err) { console.error('[marketing] campaña: ' + String(err)); return panelJson({ ok: false, error: 'El envío a todos todavía no está activado.' }, 502); }
+    }
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'marketing-campana');
+    if (blocked) { blocked.headers.set('Cache-Control', 'no-store'); return blocked; }
+    let b;
+    try { b = (await readJsonBody(request)).payload; } catch (err) { return panelJson({ ok: false, error: 'Bad JSON' }, 400); }
+    if (!b || b.confirmar !== true) return panelJson({ ok: false, error: 'Falta confirmar el envío.' }, 400);
+    if (vencida) return panelJson({ ok: false, error: 'Este saludo ya pasó de fecha.' }, 409);
+    if (!env.RESEND_API_KEY) return panelJson({ ok: false, error: 'Falta RESEND_API_KEY.' }, 503);
+    let r;
+    try { r = await leer(CAMPANA_FELIZ.lote); } catch (err) { console.error('[marketing] campaña: ' + String(err)); return panelJson({ ok: false, error: 'No se pudo leer la lista.' }, 502); }
+    let enviados = 0, fallos = 0;
+    for (const c of (Array.isArray(r.lista) ? r.lista : [])) {
+      let estado = 'enviado', detalle = null;
+      try { await enviarCorreoNewsletter(env, c.email, Object.assign(correoFeliz2027(c.clave, false), { unico: CAMPANA_FELIZ.tipo + '/' + c.clave })); enviados++; }
+      catch (err) { fallos++; estado = 'error'; detalle = String(err).slice(0, 200); console.error('[marketing] campaña: ' + detalle); }
+      try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: '/kits.html', p_estado: estado, p_detalle: detalle, p_tipo: CAMPANA_FELIZ.tipo }); }
+      catch (e2) { console.error('[marketing] campaña sin registro: ' + String(e2)); return panelJson({ ok: false, error: 'Se detuvo el envío: no se pudo anotar a quién ya se le mandó.' }, 502); }
+      await new Promise(function (ok) { setTimeout(ok, 400); });   // Resend limita los correos por segundo
+    }
+    return panelJson({ ok: true, enviados: enviados, fallos: fallos, pendientes: Math.max(0, r.pendientes - enviados) });
   }
 
   if (route === 'reposicion') {

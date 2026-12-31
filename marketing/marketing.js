@@ -234,7 +234,7 @@
     const err = $('news-error');
     try {
       dataNews = DEMO ? demoNews() : await api('newsletter?' + new URLSearchParams({ desde: r.desde, hasta: r.hasta }).toString());
-      dataNews._r = r; err.hidden = true; pintarNews();
+      dataNews._r = r; err.hidden = true; pintarNews(); cargarCampana();
     } catch(e){
       if(e.auth) return;
       err.hidden = false; err.textContent = e.message || 'No se pudieron leer los datos del newsletter.';
@@ -281,6 +281,39 @@
       else toast(err.message || 'No se pudo enviar la prueba.', true);
     }
     b.disabled = false;
+  });
+
+  /* ---------- Saludo de Feliz 2027: a todos los suscriptores, por lotes, hasta que no falte nadie ---------- */
+  let campana = null, campEnviando = false, campDemo = 36;
+  async function cargarCampana(){
+    if(campEnviando) return;
+    const b = $('camp-enviar'), p = $('camp-estado');
+    try { campana = DEMO ? { pendientes: campDemo, enviados: 36 - campDemo } : await api('newsletter-campana'); }
+    catch(e){ if(e.auth) return; campana = null; b.disabled = true; b.textContent = 'Enviar saludo'; p.textContent = e.message || 'No se pudo leer la lista.'; return; }
+    const n = campana.pendientes, y = campana.enviados;
+    p.textContent = campana.vencida ? 'Este saludo ya pasó de fecha.' : (y ? 'Ya lo ' + (y === 1 ? 'recibió 1 persona' : 'recibieron ' + entero(y) + ' personas') + '. ' : 'Todavía no se ha enviado. ') + (n ? 'Falta' + (n === 1 ? '' : 'n') + ' ' + entero(n) + '.' : 'No falta nadie.');
+    b.disabled = !n || !!campana.vencida;
+    b.textContent = n ? 'Enviar saludo a ' + entero(n) + (n === 1 ? ' persona' : ' personas') : 'Saludo enviado a todos';
+  }
+  $('camp-enviar').addEventListener('click', async function(){
+    const n = campana ? campana.pendientes : 0; if(!n || campEnviando) return;
+    if(!window.confirm('Se le mandará el saludo de Feliz 2027 a ' + n + (n === 1 ? ' persona' : ' personas') + '. ¿Enviar ahora?')) return;
+    const p = $('camp-estado'); let total = 0, fallo = '';
+    campEnviando = true; this.disabled = true; p.textContent = 'Enviando… no cierres esta página.';
+    try {
+      for(;;){
+        let r;
+        if(DEMO){ await new Promise(function(ok){ setTimeout(ok, 300); }); const k = Math.min(12, campDemo); campDemo -= k; r = { enviados: k, fallos: 0, pendientes: campDemo }; }
+        else r = await api('newsletter-campana', { method: 'POST', body: JSON.stringify({ confirmar: true }) });
+        total += r.enviados; p.textContent = 'Enviando… ' + total + ' de ' + n + '. No cierres esta página.';
+        if(r.fallos){ fallo = r.fallos + ' con error; puedes volver a intentarlo.'; break; }
+        if(!r.pendientes || !r.enviados) break;
+      }
+      toast('Listo: ' + total + ' enviados' + (fallo ? '. ' + fallo : '.'), !!fallo);
+    } catch(e){
+      if(e.auth) mostrarLogin('La sesión se cerró. Entra otra vez.'); else toast(e.message || 'No se pudo enviar.', true);
+    }
+    campEnviando = false; await cargarCampana();
   });
 
   /* ---------- Reposición: cuántos clientes están ligados a un pedido, a cuántos se les puede escribir y el envío ---------- */
