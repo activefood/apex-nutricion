@@ -599,13 +599,13 @@ function correoApp(clave, prueba) {
     return '<h2 style="margin:26px 0 8px;' + letra + ';font-size:18px;line-height:1.3;font-weight:800">' + titulo + '</h2><ol style="margin:0;padding:0 0 0 22px;' + letra + ';font-size:17px;line-height:1.6">' +
       lista.map(function (p) { return '<li style="margin:0 0 4px">' + p + '</li>'; }).join('') + '</ol>';
   };
-  const filas = '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/app-hero.jpg" alt="Lleva Apex en tu teléfono. Tus geles, hidratación y proteína a un toque. Instalar la app" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+  const filas = '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/app-hero.jpg?v=2" alt="Lleva Apex en tu teléfono. Tus geles, hidratación y proteína a un toque. Instalar la app" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
     '<tr><td class="rp" style="padding:38px 45px 40px;background:#FFFFFF"><h1 class="h1" style="margin:0;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:36px;line-height:1.2;letter-spacing:.02em;text-transform:uppercase;color:#14120F">Así se instala</h1>' +
     '<p style="margin:12px 0 0;' + letra + ';font-size:17px;line-height:1.55">Abre este correo en tu celular y toca <a href="' + enlace + '" style="color:#14120F;font-weight:800;text-decoration:underline">Instalar la app</a>.</p>' +
     pasos('En iPhone', ['Toca <strong>Compartir</strong>, el cuadro con una flecha hacia arriba.', 'Elige <strong>Agregar a inicio</strong>.', 'Toca <strong>Agregar</strong>.']) +
     pasos('En Android', ['Toca <strong>Instalar</strong> en el aviso de Apex.', 'Confirma y listo.']) + '</td></tr>';
   const html = correoMarco('Tus geles, hidratación y proteína a un toque. Se instala en segundos.', filas, baja);
-  const texto = 'Lleva Apex en tu teléfono\n\nTus geles, hidratación y proteína a un toque. Se instala en segundos y es gratis.\n\nÁbrelo en tu celular: ' + enlace +
+  const texto = 'Lleva Apex en tu teléfono\n\nTus geles, hidratación y proteína a un toque. Se instala en segundos.\n\nÁbrelo en tu celular: ' + enlace +
     '\n\nEn iPhone: toca Compartir, elige Agregar a inicio y toca Agregar.\nEn Android: toca Instalar en el aviso de Apex y confirma.\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
   return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Lleva Apex en tu teléfono', html: html, texto: texto, baja: baja };
 }
@@ -657,7 +657,7 @@ async function enviarLoteCampana(env, tipo, armar, ruta, limite) {
 const LUNES_CRON = '*/10 12-13 * * MON';
 const LUNES_LOTE = 15;
 const CORREOS_LUNES = {
-  '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: false }
+  '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true }
 };
 async function enviarCorreoLunes(env, fecha) {
   try {
