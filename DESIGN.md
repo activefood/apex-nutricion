@@ -104,7 +104,9 @@ Estructura del de bienvenida (`correoBienvenida`, con `correoMarco` / `filaLogo`
 
 **Saludo Feliz 2027** (`correoFeliz2027`, 2026-12-31, arte aprobado por el dueño): excepción de campaña, con la cabecera y la cuadrícula de deseos en verde Apex liso y los bloques "Feliz año nuevo 2027" y de cierre en tinta. Tres imágenes (`assets/email/feliz-2027-hero.jpg`, `feliz-2027-deseos.jpg` y `feliz-2027-cierre.jpg`, que trae el botón y la firma); el mensaje es texto real en negro. Nunca texto blanco que dependa de un color de fondo: algunos programas de correo lo quitan. Fotos deportivas sin marcas a la vista (Burst, uso comercial libre).
 
-**Baja la app** (`correoApp`, lunes 2027-01-04): el arte del banner `.hero-slide--app` en vertical (`assets/email/app-hero.jpg`, con logo, titular, botón y teléfono sobre verde Apex) y debajo los pasos de iPhone y Android en texto real negro sobre blanco. El correo a todos sale los lunes a las 8:00 (`CORREOS_LUNES`).
+**Baja la app** (`correoApp`, lunes 2027-01-04): el arte del banner `.hero-slide--app` en vertical (`assets/email/app-hero.jpg`, con logo, titular, botón y teléfono sobre verde Apex) y debajo los pasos de iPhone y Android en texto real negro sobre blanco. El correo a todos sale los lunes y jueves a las 8:00 (`CORREOS_LUNES`).
+
+**SaltStick: el sabor va** (`correoSaltstick`, jueves 2027-01-07): franja verde Apex con el logo arriba y debajo el arte de la marca en su rojo (#E52E2D) y tipografía Outfit, solo en este correo (pedido del dueño). Imágenes `assets/email/saltstick-*.jpg`; la lista "Va / No va" es texto real.
 
 ## Panel de pedidos (panel.html) — pantalla interna
 

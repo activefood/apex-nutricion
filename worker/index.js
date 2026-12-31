@@ -11,7 +11,8 @@ export default {
   async scheduled(event, env, ctx) {
     if (!usaSupabase(env)) return;
     if (event.cron === LUNES_CRON) {
-      if (new Date(event.scheduledTime).getUTCMinutes() === 0) ctx.waitUntil(enviarRecordatorioPedidos(env, false));   // 8:00 y su reintento de las 9:00
+      const t = new Date(event.scheduledTime);
+      if (t.getUTCDay() === 1 && t.getUTCMinutes() === 0) ctx.waitUntil(enviarRecordatorioPedidos(env, false));   // 8:00 y su reintento de las 9:00
       ctx.waitUntil(enviarCorreoLunes(env, fechaCaracas(event.scheduledTime)));
     } else if (RECORDATORIO_CRONS.indexOf(event.cron) !== -1) ctx.waitUntil(enviarRecordatorioPedidos(env, false));
     else {
@@ -420,7 +421,7 @@ async function handleNewsletter(request, env, ctx) {
 
 /* ---------- Newsletter personalizado ----------
    Al suscribirse, el navegador recuerda una clave (no es el correo). Desde entonces, las páginas de producto que mira ese suscriptor se anotan
-   (solo las suyas; de quien no se suscribió no se guarda nada). A todos los suscriptores se les manda un correo los lunes a las 8:00 (CORREOS_LUNES).
+   (solo las suyas; de quien no se suscribió no se guarda nada). A todos los suscriptores se les manda un correo los lunes y jueves a las 8:00 (CORREOS_LUNES).
    Cada correo trae su enlace de baja. Los avisos están APAGADOS hasta que la variable NEWSLETTER_AVISOS valga "on" (wrangler.jsonc).
    Remitente: NEWSLETTER_DESDE (por defecto Apex Nutrición <hola@apexnutricionve.com>). Secreto de envío: RESEND_API_KEY (el mismo de los recordatorios). */
 const SITIO = 'https://apexnutricionve.com';
@@ -610,6 +611,35 @@ function correoApp(clave, prueba) {
   return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Lleva Apex en tu teléfono', html: html, texto: texto, baja: baja };
 }
 
+// SaltStick FastChews (jueves 2027-01-07): idea de un correo de SaltStick traducida, con el rojo de la marca y arriba una franja verde con el logo de Apex (pedido del dueño).
+// Lo rojo va en imágenes con texto alternativo; la lista es texto real en negro sobre blanco.
+function correoSaltstick(clave, prueba) {
+  const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
+  const enlace = enlaceSitio('/producto-saltstick.html', 'saltstick_va');
+  const foto = SITIO + '/assets/email/saltstick-';
+  const VA = ['Masticables que saben a caramelo', 'Inscribir a tus amigos en la carrera contigo', 'Llevar los electrolitos en el bolsillo', 'Terminar más rápido de lo que empezaste'];
+  const NO_VA = ['Lo que tienes que tragar a la fuerza', 'Cargar botellas extra para tus electrolitos', 'Los calambres a mitad de carrera', 'Fingir que la sandía sabe bien (a\u00a0nosotros no nos mientas)'];
+  const imagen = function (nombre, alt) {
+    return '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + enlace + '"><img src="' + foto + nombre + '.jpg" alt="' + alt + '" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>';
+  };
+  const lista = function (pildora, titulo, icono, items) {
+    return '<tr><td colspan="2" align="center" style="padding:20px 10px 12px"><img src="' + foto + pildora + '.jpg" alt="' + titulo + '" width="240" height="60" style="display:block;border:0"></td></tr>' +
+      items.map(function (t) {
+        return '<tr><td width="28%" align="right" valign="middle" style="padding:12px 0"><img src="' + foto + icono + '.jpg" alt="" width="60" height="60" style="display:inline-block;border:0"></td>' +
+          '<td valign="middle" style="padding:12px 18px 12px 22px;font-family:Outfit,' + FUENTE_CORREO + ';font-size:18px;line-height:1.25;font-weight:800;text-transform:uppercase;color:#14120F">' + t + '</td></tr>';
+      }).join('');
+  };
+  const filas = imagen('hero', 'Apex Nutrición y SaltStick. 2027: el sabor va. Spoiler: lo aburrido no va. Prueba lo que va') +
+    '<tr><td align="center" style="padding:0;background:#FFFFFF"><table role="presentation" width="94%" cellpadding="0" cellspacing="0" style="width:94%;background:#FFFFFF;border:2px solid #E52E2D;border-top:0;border-radius:0 0 14px 14px">' +
+    lista('va', 'Va', 'si', VA) + lista('nova', 'No va', 'no', NO_VA) + '<tr><td colspan="2" style="height:20px;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>' +
+    '<tr><td style="height:24px;font-size:0;line-height:0">&nbsp;</td></tr>' +
+    imagen('cierre', 'Haz de 2027 tu año con más sabor. Electrolitos masticables que te van a gustar. Ver lo que va: SaltStick FastChews Limón Lima, Limonada Rosada y Frutos Rojos');
+  const html = correoMarco('Lo que va y lo que no va este año, según SaltStick.', filas, baja);
+  const texto = '2027: el sabor va\n\nSpoiler: lo aburrido no va.\n\nVA\n- ' + VA.join('\n- ') + '\n\nNO VA\n- ' + NO_VA.join('\n- ') + '\n\nHaz de 2027 tu año con más sabor. SaltStick FastChews: ' + enlace +
+    '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
+  return { asunto: (prueba ? '[PRUEBA] ' : '') + '2027: el sabor va', html: html, texto: texto, baja: baja };
+}
+
 // Bienvenida automática al suscribirse (solo a suscripciones nuevas; explica el 10% por dejar el correo). Un fallo se anota y no afecta a quien se suscribió.
 async function enviarBienvenida(env, email, clave) {
   try {
@@ -652,12 +682,13 @@ async function enviarLoteCampana(env, tipo, armar, ruta, limite) {
   return { enviados: enviados, fallos: fallos, pendientes: Math.max(0, r.pendientes - enviados) };
 }
 
-// Correo de los lunes, 8:00 a. m. en Caracas (pedido del dueño, 2026-12-31; reemplaza al envío diario por persona). Un correo por fecha: el lunes que no está aquí, o que no tiene aprobado: true (visto
+// Correo de los lunes y jueves, 8:00 a. m. en Caracas (pedido del dueño, 2026-12-31; reemplaza al envío diario por persona). Un correo por fecha: el día que no está aquí, o que no tiene aprobado: true (visto
 // bueno del dueño), no se manda nada. Va en lotes cada 10 minutos entre las 8:00 y las 9:50 (LUNES_CRON) para no pasar el límite de llamadas del Worker; si un correo falla, el siguiente lote lo reintenta.
-const LUNES_CRON = '*/10 12-13 * * MON';
+const LUNES_CRON = '*/10 12-13 * * MON,THU';   // el nombre quedó de cuando era solo los lunes; desde 2027-01-07 también los jueves
 const LUNES_LOTE = 15;
 const CORREOS_LUNES = {
-  '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true }
+  '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true },
+  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/producto-saltstick.html', aprobado: false }
 };
 async function enviarCorreoLunes(env, fecha) {
   try {
@@ -1778,7 +1809,7 @@ async function handleMarketing(request, env, url) {
     try { b = (await readJsonBody(request)).payload; } catch (err) { return panelJson({ ok: false, error: 'Bad JSON' }, 400); }
     const para = b && typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!para || para.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(para)) return panelJson({ ok: false, error: 'Escribe un correo válido.' }, 400);
-    const tipo = b && (b.tipo === 'bienvenida' || b.tipo === 'feliz2027' || b.tipo === 'app') ? b.tipo : 'semana';
+    const tipo = b && (b.tipo === 'bienvenida' || b.tipo === 'feliz2027' || b.tipo === 'app' || b.tipo === 'saltstick') ? b.tipo : 'semana';
     const clavePrueba = '0'.repeat(32);
     const ejemplo = [
       { ruta: '/producto-going-hidratante.html', titulo: 'Hidratante Uva Going', imagen: SITIO + '/assets/going/hidratante-sobre-uva.webp?v=2' },
@@ -1786,7 +1817,7 @@ async function handleMarketing(request, env, url) {
       { ruta: '/categoria.html?cat=hidratacion', titulo: 'Toda la hidratación', imagen: null }
     ];
     try {
-      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : tipo === 'app' ? correoApp(clavePrueba, true) : correoProductosSemana(ejemplo, clavePrueba, true));
+      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : tipo === 'app' ? correoApp(clavePrueba, true) : tipo === 'saltstick' ? correoSaltstick(clavePrueba, true) : correoProductosSemana(ejemplo, clavePrueba, true));
       try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: para, p_ruta: '/', p_estado: 'prueba', p_detalle: tipo, p_tipo: 'prueba' }); } catch (e2) { /* sin registro */ }
     } catch (err) {
       console.error('[marketing] correo de prueba: ' + String(err));

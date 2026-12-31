@@ -245,8 +245,8 @@
     $('news-live').textContent = d.ultimo_aviso ? 'Último aviso enviado ' + haceCuanto(d.ultimo_aviso) : 'Todavía no se ha enviado ningún aviso';
     const av = $('news-aviso'); av.hidden = false; av.textContent = !d.avisos_activos
       ? 'Los correos automáticos están APAGADOS. Los suscriptores y lo que miran sí se guardan; no se manda nada hasta que se activen.'
-      : d.proximo ? 'Próximo correo a todos los suscriptores: "' + d.proximo.nombre + '", el lunes ' + d.proximo.fecha.split('-').reverse().join('/') + ' a las 8:00 a. m. (Caracas).'
-      : 'Los correos a todos salen los lunes a las 8:00 a. m. (Caracas). Todavía no hay ninguno programado.';
+      : d.proximo ? 'Próximo correo a todos los suscriptores: "' + d.proximo.nombre + '", el ' + (new Date(d.proximo.fecha + 'T12:00:00Z').getUTCDay() === 4 ? 'jueves ' : 'lunes ') + d.proximo.fecha.split('-').reverse().join('/') + ' a las 8:00 a. m. (Caracas).'
+      : 'Los correos a todos salen los lunes y jueves a las 8:00 a. m. (Caracas). Todavía no hay ninguno programado.';
     const k = $('news-kpis'); k.textContent = '';
     k.appendChild(kpi('Suscriptores activos', entero(d.activos), null, 'Personas suscritas hoy que no se han dado de baja.'));
     k.appendChild(kpi('Nuevos en el periodo', entero(d.nuevos), null));
