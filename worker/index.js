@@ -780,7 +780,7 @@ const REPOSICION_BARRAS = [
   { sabor: 'Peanut Butter Chocolate', busca: 'peanut butter chocolate', foto: 'barra-peanut-butter-chocolate', ruta: '/producto-probar-barra.html?flavor=Peanut%20Butter%20Chocolate' },
   { sabor: 'Sea Salt Caramel', busca: 'sea salt caramel', foto: 'barra-sea-salt-caramel', ruta: '/producto-probar-barra.html?flavor=Sea%20Salt%20Caramel' }
 ];
-// Si en el pedido va la proteína de 600 g, el mismo correo recomienda otros productos (pedido del dueño, 2026-12-31): los 3 sabores del hidratante de 300 g y las 2 barras Going.
+// Si en el pedido va proteína en polvo Going (600 g o sobres), el mismo correo recomienda otros productos (pedido del dueño, 2026-12-31): los 3 sabores del hidratante de 300 g y las 2 barras Going.
 const REPOSICION_HIDRATANTES = [
   { sabor: 'Uva', foto: 'hidratante-uva', ruta: '/producto-going-hidratante-tarro.html?flavor=Uva' },
   { sabor: 'Coco', foto: 'hidratante-coco', ruta: '/producto-going-hidratante-tarro.html?flavor=Coco' },
@@ -791,7 +791,12 @@ const REPOSICION_BARRAS_GOING = [
   { sabor: 'Frutos Rojos', foto: 'barra-going-frutos-rojos', ruta: '/producto-going-barra.html?flavor=Frutos%20Rojos' }
 ];
 // El carrito guarda el mismo nombre para el sobre y para la de 600 g: se distinguen por la foto.
-function esProteina600(i) { return /proteina-tarro/.test(String(i.photo || '')) || /^prote.na.*600 ?g/i.test(String(i.name || '')); }
+function esProteina(i) { return /^prote.na en polvo/i.test(String(i.name || '')); }   // las barras de proteína no
+function nombreReposicion(i) {
+  const n = String(i.name || '').slice(0, 120), f = String(i.photo || '');
+  if (!esProteina(i) || /\d ?g\b/.test(n)) return n;
+  return n + (/proteina-tarro/.test(f) ? ' — 600\u00a0g' : /proteina-(chocolate|vainilla)/.test(f) ? ' — Sobre 30\u00a0g' : '');
+}
 function elegirRecomendados(opciones, tipo, items) {
   const llevados = (items || []).map(function (i) { return String(i.name || '').toLowerCase(); }).filter(function (n) { return n.indexOf(tipo) !== -1; });
   const nuevos = opciones.filter(function (o) { return !llevados.some(function (n) { return n.indexOf(o.busca) !== -1; }); });
@@ -829,8 +834,8 @@ function correoReposicion(nombre, token, items, clave, prueba) {
   const primero = String(nombre || '').trim().split(/\s+/)[0] || '';
   const enlace = SITIO + '/carrito.html?rep=' + token + '&utm_source=newsletter&utm_medium=email&utm_campaign=reposicion';
   const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
-  const lista = (items || []).slice(0, 12).map(function (i) { const p6 = esProteina600(i); return { name: String(i.name || '').slice(0, 120) + (p6 && !/600 ?g/.test(i.name) ? ' — 600\u00a0g' : ''), q: Number(i.quantity) || 1, foto: fotoReposicion(i.photo), lado: p6 ? 120 : 72 }; });
-  const proteina = (items || []).some(esProteina600);
+  const lista = (items || []).slice(0, 12).map(function (i) { return { name: nombreReposicion(i), q: Number(i.quantity) || 1, foto: fotoReposicion(i.photo), lado: esProteina(i) ? 120 : 72 }; });
+  const proteina = (items || []).some(esProteina);
   const grupos = proteina ? [
     ['Hidratante Going 300 g', 'Repón electrolitos en cada entrenamiento.', 'Hidratante Going 300 g', 'Ver', REPOSICION_HIDRATANTES],
     ['Barras Endurance Going', '32 g de carbohidratos para tus entrenamientos largos.', 'Barra Endurance Going', 'Ver barra', REPOSICION_BARRAS_GOING]
@@ -860,7 +865,7 @@ function correoReposicion(nombre, token, items, clave, prueba) {
 }
 
 // Reposición automática (pedido del dueño, 2026-12-31): 25 días después del cierre de su última compra (cuando se confirma en el panel) al cliente suscrito le sale solo este correo, una vez por
-// compra, si compró hidratante Going (bolsa, sobres, cajas o kits de hidratantes) o la proteína de chocolate de 600 g. Va con la tarea de cada hora, todos los días a las 10:17, 11:17 y 12:17 en Caracas, de a pocos para no pasar el límite de llamadas del Worker; las dos últimas también reintentan
+// compra, si compró hidratante Going (bolsa, sobres, cajas o kits de hidratantes) o proteína en polvo Going (chocolate de 600 g, o sobres de chocolate o vainilla). Va con la tarea de cada hora, todos los días a las 10:17, 11:17 y 12:17 en Caracas, de a pocos para no pasar el límite de llamadas del Worker; las dos últimas también reintentan
 // lo que falló. Quién toca lo decide la base (reposicion_automatica_candidatos).
 const REPOSICION_AUTOMATICA = true;   // ponerlo en false lo apaga
 const REPOSICION_DIAS = 25;

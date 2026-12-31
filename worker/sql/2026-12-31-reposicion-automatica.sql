@@ -1,8 +1,8 @@
 -- Reposición automática (2026-12-31, pedido del dueño): a quién le toca hoy el correo "¡Tenemos tu reposición lista!", 25 días después del CIERRE de su última compra
 -- (tienda.pedidos.confirmado_en: cuando el pedido se confirma en el panel).
 -- Proyecto Supabase "Active Food" (ngbrcbweduazaoidavza). 1 función nueva y 1 reemplazada (reposicion_candidatos, solo para que devuelva también la foto de cada producto); las dos son de solo lectura: no crea tablas ni cambia datos.
--- Solo compras con hidratante Going (bolsa de 300 g, sobres, cajas y kits de hidratantes) o con la proteína Going de chocolate de 600 g (pedido del dueño, 2026-12-31). La de 600 g y el sobre
--- a veces comparten nombre: se distinguen por la foto guardada en el carrito.
+-- Solo compras con hidratante Going (bolsa de 300 g, sobres, cajas y kits de hidratantes) o con proteína en polvo Going: chocolate de 600 g, o sobres de
+-- chocolate o vainilla (pedido del dueño, 2026-12-31). La vainilla de 600 g no entra porque no está disponible; se distingue por la foto guardada en el carrito.
 -- Reglas: suscriptor activo; su última compra web de esos productos, confirmada y con el carrito guardado, ligada a él por el pedido, su clave o el correo que aceptó (nunca solo por teléfono, para no mandar
 -- datos de otra persona); si tiene un pedido más nuevo de esos productos que no esté cancelado (suyo, o con su mismo teléfono y nombre) no se le manda; una sola vez por compra (cuenta también lo enviado a mano
 -- desde el portal) y como máximo 3 intentos si el envío falla.
@@ -25,14 +25,15 @@ begin
         from tienda.pedido_extra e
         join tienda.pedidos p on p.oc = e.oc and p.origen = 'web' and p.estado = 'Completed' and p.confirmado_en is not null
         where e.carrito is not null and (e.oc = n.ultimo_pedido_oc or e.clave = n.clave or (e.acepta_correos and e.correo = n.email))
-          and exists (select 1 from jsonb_array_elements(e.carrito) x where x->>'name' ~* 'hidratante' or x->>'photo' ~ 'proteina-tarro-chocolate' or x->>'name' ~* 'prote.na en polvo chocolate.*600')
+          and exists (select 1 from jsonb_array_elements(e.carrito) x where x->>'name' ~* 'hidratante'
+                      or (x->>'name' ~* '^prote.na en polvo' and coalesce(x->>'photo', '') !~ 'proteina-tarro-vainilla' and x->>'name' !~* 'vainilla.*600'))
         order by p.creado_en desc limit 1) u
       where n.baja_en is null
         and u.confirmado_en <= now() - make_interval(days => greatest(coalesce(p_dias, 25), 1))
         and not exists (
           select 1 from tienda.pedidos q left join tienda.pedido_extra qe on qe.oc = q.oc
           where q.creado_en > u.creado_en and q.estado <> 'Canceled'
-            and exists (select 1 from tienda.pedido_items i where i.pedido_id = q.id and i.producto ~* '(hidratante|prote.na en polvo chocolate)')
+            and exists (select 1 from tienda.pedido_items i where i.pedido_id = q.id and i.producto ~* '(hidratante|^prote.na en polvo)')
             and (q.oc = n.ultimo_pedido_oc or qe.clave = n.clave or (qe.acepta_correos and qe.correo = n.email)
                  or (tienda.telefono10(q.telefono) = tienda.telefono10(u.telefono) and tienda.nombre_normalizado(q.cliente) = tienda.nombre_normalizado(u.cliente))))
         and not exists (select 1 from marketing.newsletter_envios v where v.email = n.email and v.tipo = 'reposicion' and v.estado = 'enviado' and v.enviado_en > u.confirmado_en)
