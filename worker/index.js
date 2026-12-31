@@ -19,7 +19,7 @@ export default {
       ctx.waitUntil(sincronizarVentasGa4(env));
       ctx.waitUntil(sincronizarMarketing(env, false));
       ctx.waitUntil(relacionarPedidos(env));
-      if (REPOSICION_HORAS.indexOf(new Date(event.scheduledTime).getUTCHours()) !== -1) ctx.waitUntil(enviarReposicionAutomatica(env));
+      if (REPOSICION_HORAS.indexOf(new Date(event.scheduledTime).getUTCHours()) !== -1) ctx.waitUntil(enviarReposicionAutomatica(env, fechaCaracas(event.scheduledTime)));
     }
   }
 };
@@ -660,6 +660,7 @@ async function enviarCorreoNewsletter(env, para, c) {
     // c.unico (opcional): Resend descarta por 24 h un segundo envío con la misma clave, aunque se pulse dos veces.
     headers: Object.assign({ 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, c.unico ? { 'Idempotency-Key': c.unico } : {}),
     body: JSON.stringify(Object.assign({ from: env.NEWSLETTER_DESDE || 'Apex Nutrición <hola@apexnutricionve.com>', to: [para], subject: c.asunto, html: c.html, text: c.texto,
+      bcc: c.copia ? [c.copia] : undefined,   // JSON.stringify la omite si no hay copia
       headers: { 'List-Unsubscribe': '<' + c.baja + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } },
       // Dónde llegan las respuestas (el dominio no tiene buzón propio): variable opcional NEWSLETTER_RESPONDER.
       env.NEWSLETTER_RESPONDER ? { reply_to: env.NEWSLETTER_RESPONDER } : {}))
@@ -871,17 +872,24 @@ const REPOSICION_AUTOMATICA = true;   // ponerlo en false lo apaga
 const REPOSICION_DIAS = 25;
 const REPOSICION_HORAS = [14, 15, 16];   // UTC
 const REPOSICION_LOTE = 5;
-async function enviarReposicionAutomatica(env) {
+// Copia oculta para el dueño solo en los envíos de ese día (pedido suyo, para ver que salió). Su correo es el primero de tienda.config "recordatorio_para": no se escribe aquí porque el repositorio es público.
+const REPOSICION_COPIA_DIA = '2027-01-01';
+async function enviarReposicionAutomatica(env, fecha) {
   try {
     if (!REPOSICION_AUTOMATICA || env.NEWSLETTER_AVISOS !== 'on' || !env.RESEND_API_KEY) return { omitido: true };
     const lista = await supabaseRpc(env, 'reposicion_automatica_candidatos', { p_dias: REPOSICION_DIAS, p_limite: REPOSICION_LOTE });
+    let copia = '';
+    if (fecha === REPOSICION_COPIA_DIA && Array.isArray(lista) && lista.length) {
+      try { copia = String(await supabaseRpc(env, 'tienda_recordatorio_destino', {}) || '').split(',')[0].trim(); }
+      catch (err) { console.error('[reposicion] copia: ' + String(err)); }   // sin copia, el cliente recibe su correo igual
+    }
     let enviados = 0, fallos = 0;
     for (const c of (Array.isArray(lista) ? lista : [])) {
       let estado = 'enviado', detalle = null;
       try {
         const e = await supabaseRpc(env, 'reposicion_crear_enlace', { p_email: c.email, p_oc: c.oc, p_canal: 'correo' });
         if (!e || e.ok !== true) throw new Error('sin enlace');
-        await enviarCorreoNewsletter(env, c.email, Object.assign(correoReposicion(c.nombre, e.enlace, c.items, c.clave, false), { unico: 'reposicion/' + c.oc + '/' + c.clave }));
+        await enviarCorreoNewsletter(env, c.email, Object.assign(correoReposicion(c.nombre, e.enlace, c.items, c.clave, false), { unico: 'reposicion/' + c.oc + '/' + c.clave, copia: copia }));
         enviados++;
       } catch (err) { fallos++; estado = 'error'; detalle = String(err).slice(0, 200); console.error('[reposicion] automática: ' + detalle); }
       await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: '/carrito.html', p_estado: estado, p_detalle: detalle, p_tipo: 'reposicion' });   // si no se puede anotar, se detiene
