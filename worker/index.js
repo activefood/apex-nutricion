@@ -1461,9 +1461,9 @@ function windsorKey(env) {
 }
 
 // Pide una tabla a Windsor (GA4). Devuelve la lista de filas o lanza error (con el motivo que dé Windsor).
-async function windsorGa4(env, campos, desde, hasta) {
+async function windsorGa4(env, campos, desde, hasta, espera) {
   const ctl = new AbortController();
-  const timer = setTimeout(function () { ctl.abort(); }, 25000);
+  const timer = setTimeout(function () { ctl.abort(); }, espera || 25000);
   try {
     const u = MKT_GA4_BASE + '?api_key=' + encodeURIComponent(windsorKey(env)) + '&fields=' + campos.join(',') + '&date_from=' + desde + '&date_to=' + hasta;
     const res = await fetch(u, { signal: ctl.signal });
@@ -1571,6 +1571,56 @@ async function sincronizarMarketing(env, forzar, dias) {
    Ya no se usa Apify ni ninguna llamada automática a Instagram. */
 const IG_USUARIO = 'apexnutricionve';
 
+/* Secciones Productos y App: se piden a Windsor (GA4) en el momento, sin pasar por Supabase, y se guardan 30 minutos en la caché de Cloudflare.
+   Igual que el resto del portal: nunca se piden compras ni ingresos. */
+async function ga4EnVivo(env, q, nombre, armar) {
+  const fecha = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(Date.parse(v)) ? v : null; };
+  const desde = fecha(q.get('desde')), hasta = fecha(q.get('hasta'));
+  if (!desde || !hasta || hasta < desde) return panelJson({ ok: false, error: 'Faltan las fechas.' }, 400);
+  if (Date.parse(hasta) - Date.parse(desde) > 400 * 86400000) return panelJson({ ok: false, error: 'Elige un periodo de un año o menos.' }, 400);
+  if (!env.WINDSOR_API_KEY) return panelJson({ ok: false, error: 'Falta la conexión con Google Analytics.' }, 502);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const clave = new Request('https://apexnutricionve.com/__marketing-' + nombre + '/' + desde + '/' + hasta);
+  try {
+    const guardado = cache && await cache.match(clave);
+    if (guardado) return panelJson(await guardado.json());
+    const r = Object.assign({ ok: true, actualizado: new Date().toISOString() }, await armar(env, desde, hasta));
+    if (cache) await cache.put(clave, new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=1800' } }));
+    return panelJson(r);
+  } catch (err) {
+    console.error('[marketing] ' + nombre + ': ' + String(err));
+    return panelJson({ ok: false, error: 'Google Analytics no respondió. Intenta otra vez en un minuto.' }, 502);
+  }
+}
+
+// Vistas (view_item) y unidades agregadas al carrito (add_to_cart) por producto.
+async function mktProductos(env, desde, hasta) {
+  const filas = await windsorGa4(env, ['item_name', 'item_brand', 'items_viewed', 'items_added_to_cart'], desde, hasta, 60000);
+  return { productos: filas.filter(function (f) { return f.item_name && f.item_name !== '(not set)'; }).slice(0, 500).map(function (f) {
+    return { nombre: String(f.item_name).slice(0, 160), marca: String(f.item_brand || '').slice(0, 60), vistas: num(f.items_viewed), agregados: num(f.items_added_to_cart) };
+  }) };
+}
+
+// App instalable: visitas que llegan desde el ícono (start_url de apex.webmanifest lleva utm_source=app) y los eventos de initAppInstalable (app.js).
+const MKT_EVENTOS_APP = ['app_aviso_visto', 'app_instalar_clic', 'app_instalada'];
+async function mktApp(env, desde, hasta) {
+  const p = await Promise.all([
+    windsorGa4(env, ['date', 'source', 'medium', 'sessions', 'add_to_carts'], desde, hasta, 60000),
+    windsorGa4(env, ['event_name', 'event_count'], desde, hasta, 60000)
+  ]);
+  const dias = {}, eventos = {};
+  let visitas = 0, total = 0, agregados = 0;
+  p[0].forEach(function (f) {
+    total += num(f.sessions);
+    if (String(f.source).toLowerCase() !== 'app') return;
+    visitas += num(f.sessions); agregados += num(f.add_to_carts);
+    if (f.date) dias[f.date] = (dias[f.date] || 0) + num(f.sessions);
+  });
+  MKT_EVENTOS_APP.forEach(function (n) { eventos[n] = 0; });
+  p[1].forEach(function (f) { if (MKT_EVENTOS_APP.indexOf(f.event_name) >= 0) eventos[f.event_name] += num(f.event_count); });
+  return { visitas: visitas, visitas_sitio: total, agregados: agregados, eventos: eventos, dias: Object.keys(dias).sort().map(function (d) { return { dia: d, sesiones: dias[d] }; }) };
+}
+
 async function handleMarketing(request, env, url) {
   if (!env.MARKETING_CODE || !usaSupabase(env)) {
     console.error('[marketing] Falta MARKETING_CODE o la configuración de Supabase');
@@ -1630,6 +1680,13 @@ async function handleMarketing(request, env, url) {
     try { const b = await readJsonBody(request); if (b.payload && b.payload.dias) dias = num(b.payload.dias); } catch (err) { /* usa 3 días */ }
     const r = await sincronizarMarketing(env, true, dias);
     return panelJson({ ok: r.ok, filas: r.filas, error: r.ok ? undefined : r.error }, r.ok ? 200 : 502);
+  }
+
+  if (route === 'productos' || route === 'app') {
+    if (request.method !== 'GET') return panelJson({ ok: false, error: 'Method not allowed' }, 405);
+    const blocked = await guardPublicApi(request, env.API_LIMITER, 'marketing-ga4');
+    if (blocked) { blocked.headers.set('Cache-Control', 'no-store'); return blocked; }
+    return ga4EnVivo(env, url.searchParams, route, route === 'app' ? mktApp : mktProductos);
   }
 
   if (route === 'instagram') {

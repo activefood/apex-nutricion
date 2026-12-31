@@ -61,6 +61,7 @@
     if(/whatsapp/.test(s)) return 'WhatsApp';
     if(/t\.co|twitter|^x$/.test(s)) return 'X (Twitter)';
     if(/tiktok/.test(s)) return 'TikTok';
+    if(s === 'app') return 'App de Apex';
     return f + (med && med !== '(none)' ? ' / ' + m : '');
   }
   const NOMBRE_DISP = { mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet', 'smart tv': 'Televisor' };
@@ -132,6 +133,8 @@
       cargarIg(r);
       cargarNews(r);
       cargarRepo();
+      cargarProductos(r);
+      cargarApp(r);
       setLive(true, 'Al día');
     } catch(e){
       if(e.auth){ mostrarLogin(silencioso ? 'La sesión se cerró. Entra otra vez.' : ''); }
@@ -139,6 +142,25 @@
     }
     cargando = false;
   }
+  /* ---------- Menú: una sección a la vez. La elegida va en la dirección (#productos), así el botón "atrás" y recargar funcionan. ---------- */
+  const SECCIONES = ['instagram', 'analytics', 'productos', 'app', 'newsletter', 'reposicion'];
+  let seccion = '';
+  function verSeccion(s){
+    if(s === seccion) return;
+    seccion = s;
+    SECCIONES.forEach(function(x){ $('s-' + x).hidden = x !== s; });
+    document.querySelectorAll('[data-seccion]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.seccion === s)); });
+    $('mk-periodo').hidden = s === 'reposicion';   // la reposición no depende del periodo
+    const m = document.querySelector('.mk-menu'), b = m.querySelector('[data-seccion="' + s + '"]');
+    m.scrollLeft = b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2;
+    if(s === 'productos' && data) cargarProductos(data._r);
+    if(s === 'app' && data) cargarApp(data._r);
+  }
+  function seccionDeLaDireccion(){ const h = location.hash.slice(1); verSeccion(SECCIONES.indexOf(h) >= 0 ? h : SECCIONES[0]); }
+  document.querySelectorAll('[data-seccion]').forEach(function(b){ b.addEventListener('click', function(){ location.hash = b.dataset.seccion; seccionDeLaDireccion(); window.scrollTo(0, 0); }); });
+  window.addEventListener('hashchange', seccionDeLaDireccion);
+  seccionDeLaDireccion();
+
   /* ---------- Instagram (sección aparte: si falla, el resto del portal sigue igual) ---------- */
   let dataIg = null;
   function pedirIg(r){
@@ -316,6 +338,95 @@
     b.disabled = false;
   });
 
+  /* ---------- Productos: vistos y agregados al carrito (GA4). Solo se pide al abrir la sección, para no gastar consultas. ---------- */
+  let dataProd = null, prodPedido = '';
+  async function cargarProductos(r){
+    if(seccion !== 'productos') return;
+    const err = $('prod-error'), clave = r.desde + r.hasta;
+    prodPedido = clave;
+    if(!dataProd || dataProd._clave !== clave){ $('prod-live').textContent = 'Buscando en Google Analytics…'; ['prod-kpis', 'prod-vistos', 'prod-carrito', 'prod-poco'].forEach(function(i){ $(i).textContent = ''; }); }
+    try {
+      const d = DEMO ? await demoProductos() : await api('productos?' + new URLSearchParams({ desde: r.desde, hasta: r.hasta }).toString());
+      if(prodPedido !== clave) return;   // ya se eligió otro periodo
+      d._clave = clave; dataProd = d; err.hidden = true; pintarProductos();
+    } catch(e){
+      if(prodPedido !== clave) return;
+      if(e.auth){ mostrarLogin('La sesión se cerró. Entra otra vez.'); return; }
+      $('prod-live').textContent = ''; err.hidden = false; err.textContent = e.message || 'No se pudieron leer los productos.';
+    }
+  }
+  function pintarProductos(){
+    // Junta las presentaciones de un mismo producto y sabor (sobre, 300 g, bolsa 440 g, caja): la ficha y el carrito las nombran distinto.
+    const m = {};
+    (dataProd.productos || []).forEach(function(p){
+      const n = p.nombre.replace(/ — (?:(?:Bolsa|Caja|Tarro)\s)?(?:\d+ ?g|x ?\d+|Sobres?)(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim();
+      if(!m[n]) m[n] = { nombre: n, vistas: 0, agregados: 0 };
+      m[n].vistas += Number(p.vistas) || 0; m[n].agregados += Number(p.agregados) || 0;
+    });
+    const todos = Object.keys(m).map(function(n){ return m[n]; });
+    const suma = function(c){ return todos.reduce(function(s, p){ return s + p[c]; }, 0); };
+    $('prod-live').textContent = 'Datos de Google Analytics · actualizado ' + haceCuanto(dataProd.actualizado);
+    const k = $('prod-kpis'); k.textContent = '';
+    k.appendChild(kpi('Veces que vieron un producto', entero(suma('vistas')), null, 'Cada vez que alguien abre la página de un producto.'));
+    k.appendChild(kpi('Unidades agregadas al carrito', entero(suma('agregados')), null, 'Una caja de 6 cuenta como 6 unidades. Agregar no es comprar.'));
+    k.appendChild(kpi('Productos distintos vistos', entero(todos.filter(function(p){ return p.vistas > 0; }).length), null));
+    lista('prod-vistos', todos.filter(function(p){ return p.vistas > 0; }).sort(function(a, b){ return b.vistas - a.vistas; }), 'vistas');
+    lista('prod-carrito', todos.filter(function(p){ return p.agregados > 0; }).sort(function(a, b){ return b.agregados - a.agregados; }), 'agregados');
+    lista('prod-poco', todos.filter(function(p){ return p.vistas >= 3 && p.agregados < p.vistas * 0.2; }).sort(function(a, b){ return b.vistas - a.vistas; }), 'vistas', 'Ninguno en este periodo: con pocas vistas todavía no se puede saber.');
+    function lista(id, filas, campo, vacio){
+      const box = $(id); box.textContent = '';
+      if(!filas.length){ box.appendChild(el('p', 'v-vacio', vacio || 'Sin datos en este periodo.')); return; }
+      filas.slice(0, 10).forEach(function(p){
+        const row = el('div', 'v-row');
+        row.appendChild(el('b', null, p.nombre));
+        row.appendChild(el('span', null, entero(p[campo])));
+        row.appendChild(el('small', null, entero(p.vistas) + (p.vistas === 1 ? ' vista' : ' vistas') + ' · ' + entero(p.agregados) + (p.agregados === 1 ? ' unidad agregada' : ' unidades agregadas')));
+        const mt = el('div', 'v-meter'), f = el('i'); f.style.width = Math.max(2, p[campo] / filas[0][campo] * 100) + '%'; mt.appendChild(f); row.appendChild(mt);
+        box.appendChild(row);
+      });
+    }
+  }
+
+  /* ---------- App instalable: igual que Productos, solo se pide al abrir la sección ---------- */
+  let dataApp = null, appPedido = '';
+  async function cargarApp(r){
+    if(seccion !== 'app') return;
+    const err = $('app-error'), clave = r.desde + r.hasta;
+    appPedido = clave;
+    if(!dataApp || dataApp._clave !== clave){ $('app-live').textContent = 'Buscando en Google Analytics…'; ['app-kpis', 'app-chart', 'app-pasos'].forEach(function(i){ $(i).textContent = ''; }); $('app-aviso').hidden = true; }
+    try {
+      const d = DEMO ? await demoApp(r) : await api('app?' + new URLSearchParams({ desde: r.desde, hasta: r.hasta }).toString());
+      if(appPedido !== clave) return;
+      d._clave = clave; d._r = r; dataApp = d; err.hidden = true; pintarApp();
+    } catch(e){
+      if(appPedido !== clave) return;
+      if(e.auth){ mostrarLogin('La sesión se cerró. Entra otra vez.'); return; }
+      $('app-live').textContent = ''; err.hidden = false; err.textContent = e.message || 'No se pudieron leer los datos de la app.';
+    }
+  }
+  function pintarApp(){
+    const d = dataApp, ev = d.eventos || {}, r = d._r;
+    $('app-live').textContent = 'Datos de Google Analytics · actualizado ' + haceCuanto(d.actualizado);
+    const av = $('app-aviso'); av.hidden = d.visitas > 0;
+    av.textContent = 'Todavía no hay visitas desde la app en este periodo. La app salió el 31 de diciembre de 2026 y Google Analytics puede tardar uno o dos días en mostrar los datos.';
+    const k = $('app-kpis'); k.textContent = '';
+    k.appendChild(kpi('Visitas desde la app', entero(d.visitas), null, 'Veces que entraron tocando el ícono de Apex en su teléfono.'));
+    k.appendChild(kpi('Parte de todas las visitas', decimal(pct(d.visitas, d.visitas_sitio)) + '%', null, 'De cada 100 visitas al sitio, cuántas llegaron desde la app.'));
+    k.appendChild(kpi('Agregaron al carrito desde la app', entero(d.agregados), null, 'Agregar no es comprar.'));
+    const por = {}; (d.dias || []).forEach(function(x){ por[x.dia] = Number(x.sesiones) || 0; });
+    const pts = []; for(let x = r.desde; x <= r.hasta; x = sumarDias(x, 1)) pts.push({ clave: x, v: por[x] || 0, vistas: null });
+    graficaDias('app-chart', pts);
+    const box = $('app-pasos'); box.textContent = '';
+    const pasos = [['Vieron el aviso pequeño', ev.app_aviso_visto, 'El banner del inicio no se cuenta aquí'], ['Tocaron "Instalar la app"', ev.app_instalar_clic, 'Desde el banner, el menú o el aviso'], ['Instalaciones confirmadas', ev.app_instalada, 'Solo Android']];
+    const max = Math.max.apply(null, pasos.map(function(p){ return Number(p[1]) || 0; })) || 1;
+    pasos.forEach(function(p){
+      const v = Number(p[1]) || 0, row = el('div', 'v-row');
+      row.appendChild(el('b', null, p[0])); row.appendChild(el('span', null, entero(v))); row.appendChild(el('small', null, p[2]));
+      const m = el('div', 'v-meter'), f = el('i'); f.style.width = v / max * 100 + '%'; m.appendChild(f); row.appendChild(m);
+      box.appendChild(row);
+    });
+  }
+
   function setLive(ok, txt){ $('live').className = 'live ' + (ok ? 'is-ok' : 'is-bad'); $('live-text').textContent = txt; }
 
   function haceCuanto(iso){
@@ -430,13 +541,15 @@
   }
 
   function pintarGrafica(){
-    const box = $('mk-chart'); box.textContent = '';
-    const pts = (data.dias || []).map(function(d){ return { clave: d.dia, v: Number(d.sesiones) || 0, vistas: Number(d.paginas_vistas) || 0 }; });
+    graficaDias('mk-chart', (data.dias || []).map(function(d){ return { clave: d.dia, v: Number(d.sesiones) || 0, vistas: Number(d.paginas_vistas) || 0 }; }));
+  }
+  function graficaDias(id, pts){
+    const box = $(id); box.textContent = '';
     const total = pts.reduce(function(s, p){ return s + p.v; }, 0);
     if(!pts.length || total <= 0){ box.appendChild(el('p', 'v-vacio', 'Todavía no hay visitas guardadas en este periodo.')); return; }
     const W = 720, H = 260, L = 46, R = 8, T = 14, B = 38;
     const max = Math.max.apply(null, pts.map(function(p){ return p.v; }));
-    const paso = (function(){ const g = Math.pow(10, Math.floor(Math.log10(max))); const f = max / g; return (f <= 2 ? 0.5 : f <= 5 ? 1 : 2) * g; })();
+    const paso = Math.max(1, (function(){ const g = Math.pow(10, Math.floor(Math.log10(max))); const f = max / g; return (f <= 2 ? 0.5 : f <= 5 ? 1 : 2) * g; })());
     const tope = Math.ceil(max / paso) * paso;
     const s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Gráfica de visitas por día: total ' + entero(total) });
     for(let v = 0; v <= tope + 0.001; v += paso){
@@ -449,7 +562,7 @@
     pts.forEach(function(p, i){
       const x = L + ancho * i + (ancho - bw) / 2, h = (H - T - B) * (p.v / tope);
       const r = svg('rect', { x: x, y: H - B - h, width: bw, height: Math.max(p.v > 0 ? 2 : 0, h), class: 'bar' + (p.clave === hoy ? ' bar--hoy' : '') });
-      const t = svg('title'); t.textContent = etiquetaDia(p.clave) + ': ' + entero(p.v) + ' visitas · ' + entero(p.vistas) + ' páginas vistas'; r.appendChild(t);
+      const t = svg('title'); t.textContent = etiquetaDia(p.clave) + ': ' + entero(p.v) + ' visitas' + (p.vistas == null ? '' : ' · ' + entero(p.vistas) + ' páginas vistas'); r.appendChild(t);
       s.appendChild(r);
       if(i % cada === 0){ const tx = svg('text', { x: x + bw / 2, y: H - 12, 'text-anchor': 'middle' }); tx.textContent = etiquetaDia(p.clave); s.appendChild(tx); }
     });
@@ -526,6 +639,17 @@
   function demoNews(){
     return { ok: true, activos: 42, bajas: 1, nuevos: 17, con_vistas: 11, vistas: 36, descuentos_usados: 5, avisos: 6, avisos_activos: false, ultimo_aviso: null,
       top: [{ ruta: '/producto-going-hidratante.html', titulo: 'Hidratante Uva Going', vistas: 12, suscriptores: 7 }, { ruta: '/categoria.html?cat=hidratacion', titulo: 'Hidratación', vistas: 9, suscriptores: 5 }, { ruta: '/producto-saltstick-capsulas.html', titulo: 'Cápsulas de Electrolitos SaltStick', vistas: 4, suscriptores: 3 }] };
+  }
+
+  function demoApp(r){
+    if(new URLSearchParams(location.search).get('demo') === '0') return Promise.resolve({ ok: true, actualizado: new Date().toISOString(), visitas: 0, visitas_sitio: 300, agregados: 0, eventos: {}, dias: [] });
+    const dias = []; let n = 0; for(let d = r.desde, i = 0; d <= r.hasta; d = sumarDias(d, 1), i++){ const v = i * 5 % 4 + 1; n += v; dias.push({ dia: d, sesiones: v }); }
+    return Promise.resolve({ ok: true, actualizado: new Date().toISOString(), visitas: n, visitas_sitio: n * 18, agregados: Math.round(n / 3), eventos: { app_aviso_visto: 96, app_instalar_clic: 21, app_instalada: 9 }, dias: dias });
+  }
+
+  function demoProductos(){
+    const p = [['Hidratante Uva Going', 20, 11], ['Hidratante Uva — 300 g Going', 0, 2], ['Masticables FastChews Frutos Rojos SaltStick', 10, 2], ['Gel Energético Fresa Banano Going', 7, 1], ['Gel Energético Café Going', 5, 25], ['Sport Hydration Drink Mix — Bolsa 440 g Fresa Limonada Skratch Labs', 1, 0], ['Sport Hydration Drink Mix Fresa Limonada — Bolsa 440 g Skratch Labs', 0, 2], ['Sport Hydration Drink Mix Fresa Limonada — Sobres Skratch Labs', 0, 3], ['Hidratante Coco Going', 3, 0], ['Cápsulas de Electrolitos SaltStick', 3, 4], ['Kit de 6 geles Going', 0, 2]];
+    return Promise.resolve({ ok: true, actualizado: new Date().toISOString(), productos: p.map(function(x){ return { nombre: x[0], marca: '', vistas: x[1], agregados: x[2] }; }) });
   }
 
   function demoIg(r){

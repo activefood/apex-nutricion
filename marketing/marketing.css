@@ -22,3 +22,21 @@
 .mk-top-item small{ font:600 12px var(--mono); color:var(--ink-3); }
 .mk-top-item a{ color:var(--ink); font-weight:700; text-underline-offset:3px; }
 .ventas-fechas select{ min-height:44px; padding:0 10px; border:2px solid var(--ink); border-radius:2px; font-size:16px; background:#fff; }
+
+/* Menú de secciones (2026-12-31): a la izquierda en computadora; en celular y tableta, una fila arriba que se desliza. */
+.ventas.mk{ max-width:1240px; grid-template-columns:minmax(0,1fr); }
+.mk-cont{ min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; }
+.mk-cont .mk-ig{ margin-top:0; grid-template-columns:minmax(0,1fr); }
+#mk-periodo{ display:grid; gap:12px; }
+.mk-menu{ display:flex; gap:6px; overflow-x:auto; margin:-12px -12px 0; padding:10px 12px; background:var(--paper); border-bottom:1px solid var(--line); }
+.mk-menu p{ display:none; }
+.mk-menu button{ display:flex; align-items:center; gap:10px; flex:none; min-height:44px; padding:0 14px; border:0; border-radius:2px; background:transparent; font-weight:600; font-size:15px; text-align:left; }
+.mk-menu svg{ width:20px; height:20px; flex:none; }
+.mk-menu button:hover{ background:var(--paper-3); }
+.mk-menu button[aria-pressed="true"]{ background:var(--accent); font-weight:800; }
+@media (min-width:900px){
+  .ventas.mk{ grid-template-columns:220px minmax(0,1fr); gap:24px; padding-top:20px; align-items:start; }
+  .mk-menu{ position:sticky; top:84px; display:grid; gap:2px; margin:0; padding:12px 8px; border:1px solid var(--line); }
+  .mk-menu p{ display:block; margin:10px 8px 4px; font:700 12px var(--mono); color:var(--ink-3); }
+  .mk-menu p:first-child{ margin-top:0; }
+}
