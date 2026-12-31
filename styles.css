@@ -3487,6 +3487,55 @@ button.pill:hover{ border-color: var(--ink); }
   .feliz-txt p{ margin: var(--sp-3) auto var(--sp-4); max-width: none; font-size: 14.5px; line-height: 1.4; }
 }
 
+/* App instalable (2026-12-31): opción del menú, aviso pequeño y ventana con los pasos. Los arma initAppInstalable en app.js, solo en teléfonos y tabletas. */
+.mobile-nav .mobile-app{ display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 52px; padding: var(--sp-4) 0; border: 0; background: none; color: var(--ink); font: 700 15px/1.2 var(--font-body); text-align: left; cursor: pointer; }
+.mobile-nav .mobile-app[hidden], .aviso-app[hidden]{ display: none; }
+.mobile-app svg{ width: 20px; height: 20px; flex: none; }
+.aviso-app{ position: fixed; z-index: 70; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: 440px; display: flex; align-items: center; gap: 10px; padding: 10px 0 10px 10px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r-control); box-shadow: var(--shadow-menu); }
+.aviso-app img{ width: 48px; height: 48px; flex: none; border: 1px solid var(--line); border-radius: 10px; }
+.aviso-app p{ flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.aviso-app p strong{ display: block; font-size: 14px; color: var(--ink); }
+.aviso-app .btn{ flex: none; min-height: 44px; padding: 0 14px; }
+.aviso-app-cerrar{ flex: none; width: 40px; height: 44px; margin-left: -10px; border: 0; background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.app-pasos{ width: min(360px, calc(100vw - 32px)); box-sizing: border-box; margin: auto; padding: var(--sp-5); border: 1px solid var(--ink); border-radius: var(--r-control); background: var(--paper); color: var(--ink); }
+.app-pasos::backdrop{ background: rgba(20,18,15,.6); }
+.app-pasos > img{ border: 1px solid var(--line); border-radius: 12px; margin-bottom: var(--sp-3); }
+.app-pasos .promo-steps li > span{ font-size: 15px; line-height: 1.4; }
+.app-pasos .promo-steps strong{ display: inline; font-size: inherit; }
+.app-pasos .btn{ width: 100%; margin-top: var(--sp-5); }
+
+/* Banner "Lleva Apex en tu teléfono" (2026-12-31): fondo lima, letra y botón en tinta. El teléfono se corta abajo a propósito. */
+.hero-slide--app{ position: relative; overflow: hidden; background: var(--accent); }
+.hero-slide--app .container{ position: relative; height: 100%; box-sizing: border-box; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.app-txt h2{ margin-top: var(--sp-3); font: 400 clamp(46px, 5.6vw, 78px)/1.08 var(--font-head); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.app-txt h2 span{ display: block; }
+.app-txt .eyebrow, .app-txt .app-p, .app-txt .app-pc{ color: var(--ink); }
+.app-p{ margin-top: var(--sp-3); max-width: 40ch; font-size: 19px; line-height: 1.45; }
+.hero-slide--app .btn--primary{ display: none; margin-top: var(--sp-5); background: var(--ink); color: #fff; }
+.hero-slide--app .btn--primary:hover{ background: #000; }
+.app-pc{ margin-top: var(--sp-5); font-size: 17px; }
+@media (pointer: coarse){
+  .hero-slide--app .btn--primary{ display: inline-flex; }
+  .app-pc{ display: none; }
+}
+.app-foto{ position: absolute; top: 28px; right: 110px; width: 440px; }
+.app-foto img{ width: 100%; height: auto; }
+.app-foto .app-icono{ position: absolute; left: 6%; top: 300px; width: 130px; border-radius: 23%; box-shadow: 0 12px 24px rgba(20,18,15,.35); }
+@media (max-width: 1024px){
+  .app-txt h2{ font-size: 40px; }
+  .app-p{ font-size: 16px; }
+  .app-foto{ right: 60px; width: 340px; }
+  .app-foto .app-icono{ top: 232px; width: 100px; }
+}
+@media (max-width: 640px){
+  .hero-slide--app .container{ display: block; aspect-ratio: auto; max-height: none; padding: var(--sp-5) 20px 0; text-align: center; }
+  .app-txt h2{ margin-top: var(--sp-2); font-size: clamp(32px, 10.4vw, 46px); }
+  .app-p{ margin: var(--sp-2) auto 0; font-size: 15px; }
+  .hero-slide--app .btn--primary{ margin-top: var(--sp-4); }
+  .app-foto{ top: 262px; left: 50%; right: auto; width: 330px; transform: translateX(-50%); }
+  .app-foto .app-icono{ left: 11%; top: 136px; width: 88px; }
+}
+
 /* Banners "Hábitos 2027" (2026-12-30): portada + 4 hábitos. Las fotos del dueño son pequeñas (~375 px): se muestran a su tamaño, no a sangre, sobre la misma foto difuminada. En celular, foto arriba y texto abajo. */
 .hero-slide--habito{ position: relative; overflow: hidden; background: #14120F; color: #fff; border-bottom: 6px solid var(--accent); }
 .hero-slide--habito::before{ content: ""; position: absolute; inset: -20px; background: linear-gradient(90deg, rgba(20,18,15,.9), rgba(20,18,15,.6)), var(--fondo) 50% / cover; }

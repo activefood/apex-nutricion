@@ -1194,6 +1194,101 @@ function initNewsletterFloat(){
   });
 }
 
+/* ---------- App instalable (2026-12-31) ----------
+   apex.webmanifest permite agregar la tienda a la pantalla del teléfono. No hay service worker a propósito: nada queda guardado, la app siempre muestra los precios al día.
+   Dos entradas, solo en teléfonos y tabletas y nunca dentro de la app ya instalada: la opción "Instala la app" del menú (siempre) y un aviso pequeño (desde la segunda
+   página de la visita, nunca junto al cartelito del newsletter ni en el carrito; al cerrarlo descansa 30 días). Android abre su propia ventana de instalar; donde no la
+   hay (iPhone, navegador de Instagram) salen los pasos. Para probar: ?app=1 borra las marcas y muestra el aviso. */
+let apexInstalar = null, instalarApp = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); apexInstalar = e; });
+/* Se arma 2,5 s después de cargar la página (o al tocar el menú, si es antes), para no competir con la carga. */
+function initAppInstalable(){
+  let listo = false;
+  function arrancar(){ if(!listo){ listo = true; armarAppInstalable(); } }
+  const menu = document.querySelector('.menu-toggle');
+  if(menu) menu.addEventListener('click', arrancar);
+  document.querySelectorAll('[data-instalar-app]').forEach(function(b){ b.addEventListener('click', function(){ arrancar(); if(instalarApp) instalarApp(); }); });   // banner del inicio
+  function esperar(){ setTimeout(arrancar, 2500); }
+  if(document.readyState === 'complete') esperar(); else window.addEventListener('load', esperar);
+}
+function armarAppInstalable(){
+  const nav = document.querySelector('#mobile-nav');
+  const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if(!nav || instalada || !window.matchMedia('(pointer: coarse)').matches) return;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const dentroDeRed = /Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(ua);
+  const KEY = 'apex_app_aviso';
+  let aviso = null;
+  function medir(nombre){ if(typeof gtag === 'function') gtag('event', nombre); }
+  function descansar(dias){ try { localStorage.setItem(KEY, String(Date.now() + dias * 864e5)); } catch(e){} if(aviso) aviso.hidden = true; }
+
+  function pasos(){
+    if(dentroDeRed) return ['Toca los tres puntos <strong>•••</strong> de arriba.', 'Elige <strong>Abrir en el navegador</strong>.', 'Ya en el navegador, abre el menú de Apex y toca <strong>Instala la app</strong>.'];
+    if(ios) return ['Toca <strong>Compartir</strong>, el cuadro con una flecha hacia arriba. Si no lo ves, toca antes los tres puntos <strong>•••</strong>.', 'Elige <strong>Agregar a inicio</strong>.', 'Toca <strong>Agregar</strong>.'];
+    return ['Abre el menú del navegador (los tres puntos).', 'Elige <strong>Instalar app</strong> o <strong>Agregar a la pantalla principal</strong>.', 'Confirma.'];
+  }
+  function mostrarPasos(){
+    let d = document.querySelector('.app-pasos');
+    if(!d){
+      d = document.createElement('dialog');
+      d.className = 'app-pasos';
+      d.setAttribute('aria-labelledby', 'app-pasos-titulo');
+      d.innerHTML = '<img src="/assets/app/icon-192.png" alt="" width="56" height="56"><h2 class="h-28" id="app-pasos-titulo">Instala la app de Apex</h2>' +
+        '<ol class="promo-steps">' + pasos().map(function(p){ return '<li><span>' + p + '</span></li>'; }).join('') + '</ol>' +
+        '<button type="button" class="btn btn--primary" data-app-cerrar>Entendido</button>';
+      document.body.appendChild(d);
+      d.querySelector('[data-app-cerrar]').addEventListener('click', function(){ d.close(); });
+      d.addEventListener('click', function(e){ if(e.target === d) d.close(); });
+    }
+    if(d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function instalar(){
+    medir('app_instalar_clic');
+    if(!apexInstalar){ mostrarPasos(); return; }
+    const pregunta = apexInstalar;
+    apexInstalar = null;   // el navegador solo deja usarla una vez
+    pregunta.prompt();
+    pregunta.userChoice.then(function(r){ descansar(r.outcome === 'accepted' ? 365 : 30); });
+  }
+
+  instalarApp = instalar;
+  const enlace = document.createElement('button');
+  enlace.type = 'button';
+  enlace.className = 'mobile-plain mobile-app';
+  enlace.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>INSTALA LA APP';
+  enlace.addEventListener('click', instalar);
+  nav.appendChild(enlace);
+  window.addEventListener('appinstalled', function(){ medir('app_instalada'); descansar(365); enlace.hidden = true; });
+
+  const prueba = new URLSearchParams(location.search).has('app');
+  let paginas = 1, hasta = 0, newsletterCerrado = false;
+  try {
+    if(prueba) localStorage.removeItem(KEY);
+    paginas = (Number(sessionStorage.getItem('apex_app_paginas')) || 0) + 1;
+    sessionStorage.setItem('apex_app_paginas', String(paginas));
+    hasta = Number(localStorage.getItem(KEY)) || 0;
+    newsletterCerrado = sessionStorage.getItem('apex_aviso_cerrado') === '1';
+  } catch(e){ return; }
+  if(!prueba && (paginas < 2 || dentroDeRed || Date.now() < hasta || /carrito\.html$/.test(location.pathname) || !(newsletterCerrado || avisoSuscrito()))) return;
+  setTimeout(function(){
+    const news = document.querySelector('[data-aviso-flotante]');
+    if((news && !news.hidden) || nav.classList.contains('open') || (!ios && !apexInstalar && !prueba)) return;   // en Android solo si de verdad se puede instalar
+    aviso = document.createElement('aside');
+    aviso.className = 'aviso-app';
+    aviso.setAttribute('aria-label', 'Instala la app de Apex');
+    aviso.innerHTML = '<img src="/assets/app/icon-192.png" alt="" width="48" height="48"><p><strong>Apex en tu teléfono</strong>Compra más rápido, sin buscar la página.</p>' +
+      '<button type="button" class="btn btn--primary" data-app-si>Instalar</button><button type="button" class="aviso-app-cerrar" data-app-no aria-label="Cerrar">×</button>';
+    aviso.querySelector('[data-app-si]').addEventListener('click', instalar);
+    aviso.querySelector('[data-app-no]').addEventListener('click', function(){ descansar(30); });
+    document.body.appendChild(aviso);
+    const wa = document.querySelector('.wa-float');   // en las fichas el botón de WhatsApp sube sobre la barra de compra: ahí el aviso no cabe y no sale
+    if(wa && wa.getBoundingClientRect().top < aviso.getBoundingClientRect().bottom && wa.offsetWidth){ aviso.remove(); aviso = null; return; }
+    document.querySelectorAll('[data-abrir-newsletter]').forEach(function(a){ a.addEventListener('click', function(){ if(aviso) aviso.hidden = true; }); });
+    medir('app_aviso_visto');
+  }, 300);
+}
+
 /* Franja del newsletter del inicio: solo anuncia el 10% (sin campo ni botón); la suscripción se hace en el cartelito flotante. A quien ya se suscribió no se le muestra,
    y al suscribirse desde el cartelito se esconde. */
 function initFranjaNewsletter(){
@@ -3138,7 +3233,7 @@ function initHeroCarousel(){
   slides.forEach(function(slide){
     if(!slide.dataset.promoId) return;
     slide.addEventListener('click', function(e){
-      const link = e.target.closest('a');
+      const link = e.target.closest('a, [data-instalar-app]');
       if(!link) return;
       trackEvent('select_promotion', promoParams(slide, link.dataset.promoCreative));
     });
@@ -3431,6 +3526,7 @@ document.addEventListener('DOMContentLoaded', function(){
   initNewsletterForms();
   initNewsletterFloat();
   initFranjaNewsletter();
+  initAppInstalable();
   initKitsApex();
   initArmaTuKit();
   initSeguimientoSuscriptor();
