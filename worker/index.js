@@ -687,7 +687,7 @@ const LUNES_CRON = '*/10 12-13 * * MON,THU';   // el nombre quedó de cuando era
 const LUNES_LOTE = 15;
 const CORREOS_LUNES = {
   '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true },
-  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/producto-saltstick.html', aprobado: false }
+  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/producto-saltstick.html', aprobado: true }
 };
 async function enviarCorreoLunes(env, fecha) {
   try {
