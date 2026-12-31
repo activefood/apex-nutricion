@@ -10,12 +10,14 @@ export default {
   // el envío a GA4 de las ventas confirmadas que no se hayan mandado (red de seguridad).
   async scheduled(event, env, ctx) {
     if (!usaSupabase(env)) return;
-    if (RECORDATORIO_CRONS.indexOf(event.cron) !== -1) ctx.waitUntil(enviarRecordatorioPedidos(env, false));
+    if (event.cron === LUNES_CRON) {
+      if (new Date(event.scheduledTime).getUTCMinutes() === 0) ctx.waitUntil(enviarRecordatorioPedidos(env, false));   // 8:00 y su reintento de las 9:00
+      ctx.waitUntil(enviarCorreoLunes(env, fechaCaracas(event.scheduledTime)));
+    } else if (RECORDATORIO_CRONS.indexOf(event.cron) !== -1) ctx.waitUntil(enviarRecordatorioPedidos(env, false));
     else {
       ctx.waitUntil(sincronizarVentasGa4(env));
       ctx.waitUntil(sincronizarMarketing(env, false));
       ctx.waitUntil(relacionarPedidos(env));
-      ctx.waitUntil(enviarAvisosNewsletter(env, false));
     }
   }
 };
@@ -418,13 +420,10 @@ async function handleNewsletter(request, env, ctx) {
 
 /* ---------- Newsletter personalizado ----------
    Al suscribirse, el navegador recuerda una clave (no es el correo). Desde entonces, las páginas de producto que mira ese suscriptor se anotan
-   (solo las suyas; de quien no se suscribió no se guarda nada) y, a lo mucho una vez por semana, se le manda por correo el producto que más vio.
+   (solo las suyas; de quien no se suscribió no se guarda nada). A todos los suscriptores se les manda un correo los lunes a las 8:00 (CORREOS_LUNES).
    Cada correo trae su enlace de baja. Los avisos están APAGADOS hasta que la variable NEWSLETTER_AVISOS valga "on" (wrangler.jsonc).
    Remitente: NEWSLETTER_DESDE (por defecto Apex Nutrición <hola@apexnutricionve.com>). Secreto de envío: RESEND_API_KEY (el mismo de los recordatorios). */
 const SITIO = 'https://apexnutricionve.com';
-const NEWSLETTER_HORA_UTC = 14;   // 10:00 en Caracas
-// Productos que no se anuncian por estar agotados (ruta o nombre).
-const AVISO_AGOTADO = [/proteina-tarro[^"]*vainilla/i, /prote[ií]na[^"]*vainilla[^"]*600/i, /600[^"]*vainilla/i, /fastchews[^"]*naranja/i, /producto-saltstick\.html[^"]*naranja/i, /bolt[^"]*fresa/i, /producto-probar-gomas\.html[^"]*fresa/i];
 
 async function handleSuscripcionVista(request, env) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
@@ -590,6 +589,27 @@ function correoFeliz2027(clave, prueba) {
   return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Feliz 2027 de parte de Apex Nutrición', html: html, texto: texto, baja: baja };
 }
 
+// "Baja la app" (lunes 2027-01-04), con el arte del banner del inicio (.hero-slide--app). La imagen lleva texto alternativo; los pasos son texto real en negro sobre blanco.
+// El enlace lleva ?app=1: en el teléfono la tienda abre el aviso de instalar (initAppInstalable en app.js).
+function correoApp(clave, prueba) {
+  const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
+  const enlace = enlaceSitio('/?app=1', 'baja_la_app');
+  const letra = 'font-family:' + FUENTE_CORREO + ';color:#14120F';
+  const pasos = function (titulo, lista) {
+    return '<h2 style="margin:26px 0 8px;' + letra + ';font-size:18px;line-height:1.3;font-weight:800">' + titulo + '</h2><ol style="margin:0;padding:0 0 0 22px;' + letra + ';font-size:17px;line-height:1.6">' +
+      lista.map(function (p) { return '<li style="margin:0 0 4px">' + p + '</li>'; }).join('') + '</ol>';
+  };
+  const filas = '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/app-hero.jpg" alt="Lleva Apex en tu teléfono. Tus geles, hidratación y proteína a un toque. Instalar la app" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    '<tr><td class="rp" style="padding:38px 45px 40px;background:#FFFFFF"><h1 class="h1" style="margin:0;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:36px;line-height:1.2;letter-spacing:.02em;text-transform:uppercase;color:#14120F">Así se instala</h1>' +
+    '<p style="margin:12px 0 0;' + letra + ';font-size:17px;line-height:1.55">Abre este correo en tu celular y toca <a href="' + enlace + '" style="color:#14120F;font-weight:800;text-decoration:underline">Instalar la app</a>.</p>' +
+    pasos('En iPhone', ['Toca <strong>Compartir</strong>, el cuadro con una flecha hacia arriba.', 'Elige <strong>Agregar a inicio</strong>.', 'Toca <strong>Agregar</strong>.']) +
+    pasos('En Android', ['Toca <strong>Instalar</strong> en el aviso de Apex.', 'Confirma y listo.']) + '</td></tr>';
+  const html = correoMarco('Tus geles, hidratación y proteína a un toque. Se instala en segundos.', filas, baja);
+  const texto = 'Lleva Apex en tu teléfono\n\nTus geles, hidratación y proteína a un toque. Se instala en segundos y es gratis.\n\nÁbrelo en tu celular: ' + enlace +
+    '\n\nEn iPhone: toca Compartir, elige Agregar a inicio y toca Agregar.\nEn Android: toca Instalar en el aviso de Apex y confirma.\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
+  return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Lleva Apex en tu teléfono', html: html, texto: texto, baja: baja };
+}
+
 // Bienvenida automática al suscribirse (solo a suscripciones nuevas; explica el 10% por dejar el correo). Un fallo se anota y no afecta a quien se suscribió.
 async function enviarBienvenida(env, email, clave) {
   try {
@@ -616,35 +636,38 @@ async function enviarCorreoNewsletter(env, para, c) {
   if (!res.ok) throw new Error('Resend HTTP ' + res.status + ' ' + (await res.text()).slice(0, 120));
 }
 
-// Envío diario (10:00 Caracas, desde la revisión horaria). Sin NEWSLETTER_AVISOS="on" no manda nada. A cada suscriptor, un solo correo con hasta 4 productos (los que más le interesaron), como "productos estrella de la semana".
-async function enviarAvisosNewsletter(env, forzar) {
-  try {
-    if (!usaSupabase(env)) return { omitido: 'sin base' };
-    if (env.NEWSLETTER_AVISOS !== 'on') return { omitido: 'avisos apagados' };
-    const ahora = new Date();
-    if (!forzar && (ahora.getUTCHours() !== NEWSLETTER_HORA_UTC || ahora.getUTCMinutes() > 30)) return { omitido: 'no es la hora' };
-    const lista = await supabaseRpc(env, 'newsletter_candidatos', { p_limite: 40 });
-    let enviados = 0, fallos = 0;
-    for (const c of (Array.isArray(lista) ? lista : [])) {
-      const vistas = (c.vistas || []).filter(function (v) { return !AVISO_AGOTADO.some(function (re) { return re.test(String(v.ruta) + ' ' + String(v.titulo || '')); }); });
-      if (!vistas.length) continue;
-      const item = vistas[0];
-      try {
-        await enviarCorreoNewsletter(env, c.email, correoProductosSemana(vistas, c.clave, false));
-        await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: item.ruta, p_estado: 'enviado', p_detalle: null });
-        enviados++;
-      } catch (err) {
-        fallos++;
-        console.error('[newsletter] envío: ' + String(err));
-        try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: item.ruta, p_estado: 'error', p_detalle: String(err).slice(0, 200) }); } catch (e2) { /* sin registro */ }
-      }
-    }
-    return { enviados: enviados, fallos: fallos };
-  } catch (err) {
-    console.error('[newsletter] avisos: ' + String(err));
-    return { error: true };
+/* ---------- Correos a todos los suscriptores ----------
+   Un lote: manda la campaña `tipo` a los suscriptores activos que aún no la tienen y anota cada envío (newsletter_campana_candidatos + newsletter_marcar_envio), así nadie
+   la recibe dos veces aunque se repita. Lo usan el botón del portal y el correo de los lunes. */
+async function enviarLoteCampana(env, tipo, armar, ruta, limite) {
+  const r = await supabaseRpc(env, 'newsletter_campana_candidatos', { p_tipo: tipo, p_limite: limite });
+  let enviados = 0, fallos = 0;
+  for (const c of (Array.isArray(r.lista) ? r.lista : [])) {
+    let estado = 'enviado', detalle = null;
+    try { await enviarCorreoNewsletter(env, c.email, Object.assign(armar(c.clave, false), { unico: tipo + '/' + c.clave })); enviados++; }
+    catch (err) { fallos++; estado = 'error'; detalle = String(err).slice(0, 200); console.error('[newsletter] ' + tipo + ': ' + detalle); }
+    await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: ruta, p_estado: estado, p_detalle: detalle, p_tipo: tipo });   // si no se puede anotar, se detiene
+    await new Promise(function (ok) { setTimeout(ok, 400); });   // Resend limita los correos por segundo
   }
+  return { enviados: enviados, fallos: fallos, pendientes: Math.max(0, r.pendientes - enviados) };
 }
+
+// Correo de los lunes, 8:00 a. m. en Caracas (pedido del dueño, 2026-12-31; reemplaza al envío diario por persona). Un correo por fecha: el lunes que no está aquí, o que no tiene aprobado: true (visto
+// bueno del dueño), no se manda nada. Va en lotes cada 10 minutos entre las 8:00 y las 9:50 (LUNES_CRON) para no pasar el límite de llamadas del Worker; si un correo falla, el siguiente lote lo reintenta.
+const LUNES_CRON = '*/10 12-13 * * MON';
+const LUNES_LOTE = 15;
+const CORREOS_LUNES = {
+  '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: false }
+};
+async function enviarCorreoLunes(env, fecha) {
+  try {
+    const c = CORREOS_LUNES[fecha];
+    if (!c || c.aprobado !== true) return { omitido: 'sin correo aprobado para hoy' };
+    if (env.NEWSLETTER_AVISOS !== 'on') return { omitido: 'avisos apagados' };
+    return await enviarLoteCampana(env, c.tipo, c.armar, c.ruta, LUNES_LOTE);
+  } catch (err) { console.error('[newsletter] lunes: ' + String(err)); return { error: true }; }
+}
+function fechaCaracas(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Caracas' }); }
 
 /* ---------- Reposición: carrito guardado y enlace del correo ----------
    Cada pedido nuevo guarda su carrito base (productos y cantidades) y, si el cliente es suscriptor (clave del navegador) o escribió su correo y aceptó
@@ -949,7 +972,7 @@ async function sincronizarVentasGa4(env) {
    El destinatario vive en la base (tienda.config, clave "recordatorio_para"), no en el código: este repositorio es público.
    Cada envío queda anotado en tienda.recordatorios_enviados (enviado / omitido / error) y nunca se repite el mismo día. */
 // En Cloudflare el día de la semana cuenta desde 1 = domingo (no desde lunes): por eso se escribe con nombre (MON, FRI), no con número.
-const RECORDATORIO_CRONS = ['0 12 * * MON', '0 13 * * MON', '0 20 * * FRI', '0 21 * * FRI'];
+const RECORDATORIO_CRONS = ['0 20 * * FRI', '0 21 * * FRI'];   // el de los lunes va con LUNES_CRON
 const RECORDATORIO_PANEL_URL = 'https://apexnutricionve.com/panel';
 
 function escHtml(v) {
@@ -1742,6 +1765,8 @@ async function handleMarketing(request, env, url) {
     catch (err) { console.error('[marketing] Supabase (newsletter): ' + String(err)); return panelJson({ ok: false, error: 'No se pudieron leer los datos del newsletter.' }, 502); }
     if (!r || typeof r !== 'object') return panelJson({ ok: false, error: 'No se pudieron leer los datos del newsletter.' }, 502);
     r.ok = true; r.avisos_activos = env.NEWSLETTER_AVISOS === 'on';
+    const hoy = fechaCaracas(Date.now()), prox = Object.keys(CORREOS_LUNES).sort().filter(function (f) { return f >= hoy && CORREOS_LUNES[f].aprobado === true; })[0];
+    r.proximo = prox ? { fecha: prox, nombre: CORREOS_LUNES[prox].nombre } : null;
     return panelJson(r);
   }
 
@@ -1753,7 +1778,7 @@ async function handleMarketing(request, env, url) {
     try { b = (await readJsonBody(request)).payload; } catch (err) { return panelJson({ ok: false, error: 'Bad JSON' }, 400); }
     const para = b && typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
     if (!para || para.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(para)) return panelJson({ ok: false, error: 'Escribe un correo válido.' }, 400);
-    const tipo = b && (b.tipo === 'bienvenida' || b.tipo === 'feliz2027') ? b.tipo : 'semana';
+    const tipo = b && (b.tipo === 'bienvenida' || b.tipo === 'feliz2027' || b.tipo === 'app') ? b.tipo : 'semana';
     const clavePrueba = '0'.repeat(32);
     const ejemplo = [
       { ruta: '/producto-going-hidratante.html', titulo: 'Hidratante Uva Going', imagen: SITIO + '/assets/going/hidratante-sobre-uva.webp?v=2' },
@@ -1761,7 +1786,7 @@ async function handleMarketing(request, env, url) {
       { ruta: '/categoria.html?cat=hidratacion', titulo: 'Toda la hidratación', imagen: null }
     ];
     try {
-      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : correoProductosSemana(ejemplo, clavePrueba, true));
+      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : tipo === 'app' ? correoApp(clavePrueba, true) : correoProductosSemana(ejemplo, clavePrueba, true));
       try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: para, p_ruta: '/', p_estado: 'prueba', p_detalle: tipo, p_tipo: 'prueba' }); } catch (e2) { /* sin registro */ }
     } catch (err) {
       console.error('[marketing] correo de prueba: ' + String(err));
@@ -1786,18 +1811,8 @@ async function handleMarketing(request, env, url) {
     if (!b || b.confirmar !== true) return panelJson({ ok: false, error: 'Falta confirmar el envío.' }, 400);
     if (vencida) return panelJson({ ok: false, error: 'Este saludo ya pasó de fecha.' }, 409);
     if (!env.RESEND_API_KEY) return panelJson({ ok: false, error: 'Falta RESEND_API_KEY.' }, 503);
-    let r;
-    try { r = await leer(CAMPANA_FELIZ.lote); } catch (err) { console.error('[marketing] campaña: ' + String(err)); return panelJson({ ok: false, error: 'No se pudo leer la lista.' }, 502); }
-    let enviados = 0, fallos = 0;
-    for (const c of (Array.isArray(r.lista) ? r.lista : [])) {
-      let estado = 'enviado', detalle = null;
-      try { await enviarCorreoNewsletter(env, c.email, Object.assign(correoFeliz2027(c.clave, false), { unico: CAMPANA_FELIZ.tipo + '/' + c.clave })); enviados++; }
-      catch (err) { fallos++; estado = 'error'; detalle = String(err).slice(0, 200); console.error('[marketing] campaña: ' + detalle); }
-      try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: c.email, p_ruta: '/kits.html', p_estado: estado, p_detalle: detalle, p_tipo: CAMPANA_FELIZ.tipo }); }
-      catch (e2) { console.error('[marketing] campaña sin registro: ' + String(e2)); return panelJson({ ok: false, error: 'Se detuvo el envío: no se pudo anotar a quién ya se le mandó.' }, 502); }
-      await new Promise(function (ok) { setTimeout(ok, 400); });   // Resend limita los correos por segundo
-    }
-    return panelJson({ ok: true, enviados: enviados, fallos: fallos, pendientes: Math.max(0, r.pendientes - enviados) });
+    try { return panelJson(Object.assign({ ok: true }, await enviarLoteCampana(env, CAMPANA_FELIZ.tipo, correoFeliz2027, '/kits.html', CAMPANA_FELIZ.lote))); }
+    catch (err) { console.error('[marketing] campaña: ' + String(err)); return panelJson({ ok: false, error: 'Se detuvo el envío: no se pudo leer la lista o anotar a quién ya se le mandó.' }, 502); }
   }
 
   if (route === 'reposicion') {
