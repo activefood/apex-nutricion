@@ -106,7 +106,7 @@ Estructura del de bienvenida (`correoBienvenida`, con `correoMarco` / `filaLogo`
 
 **Baja la app** (`correoApp`, lunes 2027-01-04): el arte del banner `.hero-slide--app` en vertical (`assets/email/app-hero.jpg`, con logo, titular, botón y teléfono sobre verde Apex) y debajo los pasos de iPhone y Android en texto real negro sobre blanco. El correo a todos sale los lunes y jueves a las 8:00 (`CORREOS_LUNES`).
 
-**SaltStick: el sabor va** (`correoSaltstick`, jueves 2027-01-07): franja verde Apex con el logo arriba y debajo el arte de la marca en su rojo (#E52E2D) y tipografía Outfit, solo en este correo (pedido del dueño). Imágenes `assets/email/saltstick-*.jpg`; la lista "Va / No va" es texto real.
+**SaltStick: el sabor va** (`correoSaltstick`, jueves 2027-01-07): franja verde Apex con el logo arriba y debajo el arte de la marca en su rojo (#E52E2D) y tipografía Outfit, solo en este correo (pedido del dueño). Imágenes `assets/email/saltstick-*.jpg`; la lista "Va" es texto real.
 
 ## Panel de pedidos (panel.html) — pantalla interna
 

@@ -618,7 +618,6 @@ function correoSaltstick(clave, prueba) {
   const enlace = enlaceSitio('/producto-saltstick.html', 'saltstick_va');
   const foto = SITIO + '/assets/email/saltstick-';
   const VA = ['Masticables que saben a caramelo', 'Inscribir a tus amigos en la carrera contigo', 'Llevar los electrolitos en el bolsillo', 'Terminar más rápido de lo que empezaste'];
-  const NO_VA = ['Lo que tienes que tragar a la fuerza', 'Cargar botellas extra para tus electrolitos', 'Los calambres a mitad de carrera', 'Fingir que la sandía sabe bien (a\u00a0nosotros no nos mientas)'];
   const imagen = function (nombre, alt) {
     return '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + enlace + '"><img src="' + foto + nombre + '.jpg" alt="' + alt + '" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>';
   };
@@ -631,11 +630,11 @@ function correoSaltstick(clave, prueba) {
   };
   const filas = imagen('hero', 'Apex Nutrición y SaltStick. 2027: el sabor va. Spoiler: lo aburrido no va. Prueba lo que va') +
     '<tr><td align="center" style="padding:0;background:#FFFFFF"><table role="presentation" width="94%" cellpadding="0" cellspacing="0" style="width:94%;background:#FFFFFF;border:2px solid #E52E2D;border-top:0;border-radius:0 0 14px 14px">' +
-    lista('va', 'Va', 'si', VA) + lista('nova', 'No va', 'no', NO_VA) + '<tr><td colspan="2" style="height:20px;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>' +
+    lista('va', 'Va', 'si', VA) + '<tr><td colspan="2" style="height:20px;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>' +
     '<tr><td style="height:24px;font-size:0;line-height:0">&nbsp;</td></tr>' +
     imagen('cierre', 'Haz de 2027 tu año con más sabor. Electrolitos masticables que te van a gustar. Ver lo que va: SaltStick FastChews Limón Lima, Limonada Rosada y Frutos Rojos');
-  const html = correoMarco('Lo que va y lo que no va este año, según SaltStick.', filas, baja);
-  const texto = '2027: el sabor va\n\nSpoiler: lo aburrido no va.\n\nVA\n- ' + VA.join('\n- ') + '\n\nNO VA\n- ' + NO_VA.join('\n- ') + '\n\nHaz de 2027 tu año con más sabor. SaltStick FastChews: ' + enlace +
+  const html = correoMarco('Electrolitos masticables con sabor, para llevar en el bolsillo.', filas, baja);
+  const texto = '2027: el sabor va\n\nSpoiler: lo aburrido no va.\n\nVA\n- ' + VA.join('\n- ') + '\n\nHaz de 2027 tu año con más sabor. SaltStick FastChews: ' + enlace +
     '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
   return { asunto: (prueba ? '[PRUEBA] ' : '') + '2027: el sabor va', html: html, texto: texto, baja: baja };
 }
