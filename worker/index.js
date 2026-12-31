@@ -615,7 +615,7 @@ function correoApp(clave, prueba) {
 // Lo rojo va en imágenes con texto alternativo; la lista es texto real en negro sobre blanco.
 function correoSaltstick(clave, prueba) {
   const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
-  const enlace = enlaceSitio('/producto-saltstick.html', 'saltstick_va');
+  const enlace = enlaceSitio('/categoria.html?sub=masticable&cat=hidratacion', 'saltstick_va');   // los dos botones van a Hidratación → Masticables (pedido del dueño)
   const foto = SITIO + '/assets/email/saltstick-';
   const VA = ['Masticables que saben a caramelo', 'Inscribir a tus amigos en la carrera contigo', 'Llevar los electrolitos en el bolsillo', 'Terminar más rápido de lo que empezaste'];
   const imagen = function (nombre, alt) {
@@ -687,7 +687,7 @@ const LUNES_CRON = '*/10 12-13 * * MON,THU';   // el nombre quedó de cuando era
 const LUNES_LOTE = 15;
 const CORREOS_LUNES = {
   '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true },
-  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/producto-saltstick.html', aprobado: true }
+  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/categoria.html', aprobado: true }
 };
 async function enviarCorreoLunes(env, fecha) {
   try {
