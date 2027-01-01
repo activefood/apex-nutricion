@@ -475,42 +475,36 @@ function enlaceSitio(ruta, campana) {
   return SITIO + ruta + sep + 'utm_source=newsletter&utm_medium=email&utm_campaign=' + campana;
 }
 
-// Correo de la semana: hasta 4 productos (los que más interesaron a ese suscriptor), presentados como "los productos estrella de la semana".
-// No dice que los haya mirado. Imagen principal en verde Apex liso, tarjetas de producto grandes en cuadrícula de 2 (borde de tinta y sombra dura), un botón y la franja de las 5 marcas.
-function tarjetaProductoCorreo(it) {
-  const titulo = String(it.titulo || '').trim() || 'Ver en la tienda';
-  const enlace = enlaceSitio(it.ruta, 'productos_semana');
-  const imagen = it.imagen && /^https:\/\/apexnutricionve\.com\//.test(it.imagen) ? it.imagen : null;
-  const esLista = /^\/(categoria|marca)/.test(String(it.ruta));
-  const arriba = imagen
-    ? '<a href="' + enlace + '"><img src="' + htmlEscapar(imagen) + '" alt="' + htmlEscapar(titulo) + '" width="230" style="display:block;width:100%;max-width:230px;height:auto;border:0;margin:0 auto"></a>'
-    : '<a href="' + enlace + '" style="text-decoration:none"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" height="150" style="background:#D8F24C;height:150px;font-family:' + FUENTE_TITULO + ';font-size:26px;line-height:1.1;letter-spacing:.04em;text-transform:uppercase;color:#14120F;padding:10px">' + htmlEscapar(titulo) + '</td></tr></table></a>';
-  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:2px solid #14120F;border-right-width:6px;border-bottom-width:6px">' +
-    '<tr><td align="center" style="padding:14px 14px 8px">' + arriba + '</td></tr>' +
-    (imagen ? '<tr><td align="center" style="padding:4px 12px 10px;font-family:' + FUENTE_CORREO + ';font-size:15px;line-height:1.3;font-weight:800;color:#14120F">' + htmlEscapar(titulo) + '</td></tr>' : '') +
-    '<tr><td align="center" style="padding:0 12px 16px">' + botonCorreo(enlace, esLista ? 'Ver todos' : 'Ver producto', 'tinta') + '</td></tr></table>';
+// Los productos de la semana (diseño aprobado por el dueño, 2027-01-01): los mismos 4 productos para toda la lista, del más pedido al menos pedido en los pedidos confirmados de los últimos 30 días.
+// Para cambiarlos: editar SEMANA y poner su foto en assets/email/semana-<foto>.jpg (560 × 560, fondo blanco, producto derecho). Solo sabores disponibles y sin precios.
+const SEMANA = [
+  { nombre: 'Gomas Bolt', frase: 'Energía para masticar, con electrolitos y sin cafeína.', sabores: 'Naranja', foto: 'bolt', boton: 'Ver gomas', ruta: '/producto-probar-gomas.html?flavor=Naranja' },
+  { nombre: 'Geles GOING', frase: 'Carbohidratos de rápida absorción para sostener el ritmo.', sabores: 'Fresa Banano · Guayaba · Granada · Café', foto: 'geles', boton: 'Ver geles', ruta: '/producto.html' },
+  { nombre: 'Barras Probar', frase: '20 g de proteína vegetal para después de entrenar.', sabores: 'Cookie Dough · Peanut Butter Chocolate · Sea Salt Caramel', foto: 'barras', boton: 'Ver barras', ruta: '/producto-probar-barra.html' },
+  { nombre: 'Hidratante GOING', frase: 'Bolsa de 300 g para reponer electrolitos en cada entrenamiento.', sabores: 'Uva · Limonada de coco · Pitaya', foto: 'hidratante', boton: 'Ver bolsas', ruta: '/producto-going-hidratante-tarro.html' }
+];
+function filaSemana(o, k) {
+  const enlace = enlaceSitio(o.ruta, 'productos_semana');
+  return '<tr><td class="rp" style="padding:0 30px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFFFFF;border:2px solid #14120F;table-layout:fixed"><tr>' +
+    '<td width="46%" valign="middle" align="center" style="padding:14px 4px 14px 14px"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/semana-' + o.foto + '.jpg" alt="' + o.nombre + '" width="230" style="display:block;width:100%;max-width:230px;height:auto;border:0;margin:0 auto"></a></td>' +
+    '<td width="54%" height="272" valign="middle" style="height:272px;padding:18px 16px 18px 10px;font-family:' + FUENTE_CORREO + ';color:#14120F">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 10px"><tr><td align="center" bgcolor="#D8F24C" width="34" height="34" style="background-color:#D8F24C;border:2px solid #14120F;width:34px;height:34px;font-family:' + FUENTE_TITULO + ';font-size:19px;line-height:1;color:#14120F">' + (k + 1) + '</td></tr></table>' +
+    '<h2 class="sem" style="margin:0 0 8px;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:25px;line-height:1.15;letter-spacing:.03em;text-transform:uppercase;color:#14120F">' + o.nombre + '</h2>' +
+    '<p style="margin:0 0 8px;font-size:15px;line-height:1.4;color:#222222">' + o.frase + '</p><p style="margin:0 0 14px;font-size:13px;line-height:1.45;color:#555555">' + o.sabores + '</p>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#14120F" style="background-color:#14120F"><a href="' + enlace + '" style="display:inline-block;padding:14px 16px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FFFFFF;text-decoration:none;white-space:nowrap">' + o.boton + '</a></td></tr></table></td></tr></table></td></tr>';
 }
-function correoProductosSemana(items, clave, prueba) {
-  const lista = items.slice(0, 4);
-  const baja = SITIO + '/api/suscripcion/baja?c=' + clave;
-  let cuadricula = '';
-  for (let n = 0; n < lista.length; n += 2) {
-    const a = lista[n], b = lista[n + 1];
-    cuadricula += b
-      ? '<tr><td width="50%" valign="top" style="padding:0 7px 16px 0">' + tarjetaProductoCorreo(a) + '</td><td width="50%" valign="top" style="padding:0 0 16px 7px">' + tarjetaProductoCorreo(b) + '</td></tr>'
-      : '<tr><td colspan="2" align="center" style="padding:0 0 16px"><table role="presentation" width="50%" cellpadding="0" cellspacing="0" style="width:50%"><tr><td>' + tarjetaProductoCorreo(a) + '</td></tr></table></td></tr>';   // si queda uno solo, va centrado
-  }
-  const enlaceTienda = enlaceSitio('/', 'productos_semana');
-  const filas = filaLogo() +
-    '<tr><td style="padding:0;background:#D8F24C;font-size:0;line-height:0"><a href="' + enlaceTienda + '"><img src="' + SITIO + '/assets/email/semana-hero.jpg" alt="Los productos estrella de la semana" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
-    '<tr><td class="rp" align="center" style="padding:26px 36px 14px;font-family:' + FUENTE_CORREO + ';font-size:16px;line-height:1.5;color:#222222">Una selección para esta semana. Despacho al instante en Caracas y por MRW o Zoom al resto del país.</td></tr>' +
-    '<tr><td class="rp" style="padding:8px 30px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + cuadricula + '</table></td></tr>' +
-    '<tr><td class="rp" align="center" style="padding:10px 36px 34px">' + botonCorreo(enlaceTienda, 'Ver toda la tienda') + '</td></tr>' + filaMarcas();
-  const html = correoMarco('Los productos estrella de la semana en Apex Nutrición.', filas, baja);
-  const texto = 'Los productos estrella de la semana\n\nUna selección para esta semana.\n\n' +
-    lista.map(function (it) { return (String(it.titulo || '').trim() || 'Ver en la tienda') + ': ' + enlaceSitio(it.ruta, 'productos_semana'); }).join('\n') +
-    '\n\nToda la tienda: ' + SITIO + '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
-  return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Los productos estrella de la semana en Apex', html: html, texto: texto, baja: baja };
+function correoSemana(clave, prueba) {
+  const baja = SITIO + '/api/suscripcion/baja?c=' + clave, tienda = enlaceSitio('/', 'productos_semana');
+  const filas = filaLogo() + filaBandaTitulo('Lo más pedido en Apex', 'Los productos<br>de la semana') +
+    '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + tienda + '"><img src="' + SITIO + '/assets/email/semana-foto.jpg" alt="Corredora en la montaña al atardecer" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    '<tr><td class="rp" style="padding:26px 36px 20px;font-family:' + FUENTE_CORREO + ';font-size:16px;line-height:1.5;color:#222222">Esto es lo que más piden los deportistas de Apex. Elige el tuyo para tu próximo entrenamiento.</td></tr>' +
+    SEMANA.map(filaSemana).join('') +
+    '<tr><td class="rp" align="center" style="padding:14px 30px 12px">' + botonCorreo(tienda, 'Ver toda la tienda') + '</td></tr>' +
+    '<tr><td class="rp" align="center" style="padding:4px 36px 30px;font-family:' + FUENTE_CORREO + ';font-size:13px;line-height:1.5;color:#555555">Despacho al instante en Caracas y por MRW o Zoom al resto del país.</td></tr>' + filaMarcas();
+  const html = correoMarco('Gomas, geles, barras e hidratante: lo que más piden en Apex.', filas, baja).replace('.h1{font-size:27px!important}', '.h1{font-size:30px!important}.sem{font-size:20px!important}');
+  const texto = 'Los productos de la semana\n\nEsto es lo que más piden los deportistas de Apex.\n\n' + SEMANA.map(function (o, k) { return (k + 1) + '. ' + o.nombre + ': ' + o.frase + '\n' + o.sabores + '\n' + enlaceSitio(o.ruta, 'productos_semana'); }).join('\n\n') +
+    '\n\nToda la tienda: ' + tienda + '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
+  return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Los productos de la semana en Apex', html: html, texto: texto, baja: baja };
 }
 
 /* ---------- Correos del newsletter (estructura común) ----------
@@ -690,7 +684,9 @@ const LUNES_CRON = '*/10 12-13 * * MON,THU';   // el nombre quedó de cuando era
 const LUNES_LOTE = 15;
 const CORREOS_LUNES = {
   '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true },
-  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/categoria.html', aprobado: true }
+  '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/categoria.html', aprobado: true },
+  // Los lunes va "Los productos de la semana": cada viernes se le propone al dueño el cambio de productos y diseño, y sale solo si lo aprueba.
+  '2027-01-11': { nombre: 'Los productos de la semana', tipo: 'semana-2027-01-11', armar: correoSemana, ruta: '/', aprobado: false }
 };
 async function enviarCorreoLunes(env, fecha) {
   try {
@@ -1930,13 +1926,8 @@ async function handleMarketing(request, env, url) {
     if (!para || para.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(para)) return panelJson({ ok: false, error: 'Escribe un correo válido.' }, 400);
     const tipo = b && (b.tipo === 'bienvenida' || b.tipo === 'feliz2027' || b.tipo === 'app' || b.tipo === 'saltstick') ? b.tipo : 'semana';
     const clavePrueba = '0'.repeat(32);
-    const ejemplo = [
-      { ruta: '/producto-going-hidratante.html', titulo: 'Hidratante Uva Going', imagen: SITIO + '/assets/going/hidratante-sobre-uva.webp?v=2' },
-      { ruta: '/producto-going-proteina-tarro.html', titulo: 'Proteína en Polvo Chocolate — 600 g Going', imagen: SITIO + '/assets/going/proteina-tarro-chocolate.webp' },
-      { ruta: '/categoria.html?cat=hidratacion', titulo: 'Toda la hidratación', imagen: null }
-    ];
     try {
-      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : tipo === 'app' ? correoApp(clavePrueba, true) : tipo === 'saltstick' ? correoSaltstick(clavePrueba, true) : correoProductosSemana(ejemplo, clavePrueba, true));
+      await enviarCorreoNewsletter(env, para, tipo === 'bienvenida' ? correoBienvenida(clavePrueba, para, true) : tipo === 'feliz2027' ? correoFeliz2027(clavePrueba, true) : tipo === 'app' ? correoApp(clavePrueba, true) : tipo === 'saltstick' ? correoSaltstick(clavePrueba, true) : correoSemana(clavePrueba, true));
       try { await supabaseRpc(env, 'newsletter_marcar_envio', { p_email: para, p_ruta: '/', p_estado: 'prueba', p_detalle: tipo, p_tipo: 'prueba' }); } catch (e2) { /* sin registro */ }
     } catch (err) {
       console.error('[marketing] correo de prueba: ' + String(err));
