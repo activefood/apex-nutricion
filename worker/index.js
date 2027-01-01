@@ -476,32 +476,33 @@ function enlaceSitio(ruta, campana) {
 }
 
 // Los productos de la semana (diseño aprobado por el dueño, 2027-01-01): los mismos 4 productos para toda la lista, del más pedido al menos pedido en los pedidos confirmados de los últimos 30 días.
+// Cada tarjeta lleva el logo de su marca (pedido del dueño): assets/email/semana-logo-<marca>.png, 252 × 144, alineado a la izquierda.
 // Para cambiarlos: editar SEMANA y poner su foto en assets/email/semana-<foto>.jpg (560 × 560, fondo blanco, producto derecho). Solo sabores disponibles y sin precios.
 const SEMANA = [
-  { nombre: 'Gomas Bolt', frase: 'Energía para masticar, con electrolitos y sin cafeína.', sabores: 'Naranja', foto: 'bolt', boton: 'Ver gomas', ruta: '/producto-probar-gomas.html?flavor=Naranja' },
-  { nombre: 'Geles GOING', frase: 'Carbohidratos de rápida absorción para sostener el ritmo.', sabores: 'Fresa Banano · Guayaba · Granada · Café', foto: 'geles', boton: 'Ver geles', ruta: '/producto.html' },
-  { nombre: 'Barras Probar', frase: '20 g de proteína vegetal para después de entrenar.', sabores: 'Cookie Dough · Peanut Butter Chocolate · Sea Salt Caramel', foto: 'barras', boton: 'Ver barras', ruta: '/producto-probar-barra.html' },
-  { nombre: 'Hidratante GOING', frase: 'Bolsa de 300 g para reponer electrolitos en cada entrenamiento.', sabores: 'Uva · Limonada de coco · Pitaya', foto: 'hidratante', boton: 'Ver bolsas', ruta: '/producto-going-hidratante-tarro.html' }
+  { marca: 'Probar', nombre: 'Gomitas energéticas', frase: 'Energía para masticar, con electrolitos y sin cafeína.', sabores: 'Naranja', foto: 'bolt', ruta: '/producto-probar-gomas.html?flavor=Naranja' },
+  { marca: 'Going', nombre: 'Geles energéticos', frase: 'Carbohidratos de rápida absorción para sostener el ritmo.', sabores: 'Fresa Banano · Guayaba · Granada · Café', foto: 'geles', ruta: '/categoria.html?cat=geles-energia&sub=gel' },
+  { marca: 'Probar', nombre: 'Barras de proteína', frase: '20 g de proteína vegetal para después de entrenar.', sabores: 'Cookie Dough · Peanut Butter Chocolate · Sea Salt Caramel', foto: 'barras', ruta: '/producto-probar-barra.html' },
+  { marca: 'Going', nombre: 'Electrolitos', frase: 'Hidratante en bolsa de 300 g para reponer lo que pierdes al sudar.', sabores: 'Uva · Limonada de coco · Pitaya', foto: 'hidratante', ruta: '/producto-going-hidratante-tarro.html' }
 ];
-function filaSemana(o, k) {
+function filaSemana(o) {
   const enlace = enlaceSitio(o.ruta, 'productos_semana');
   return '<tr><td class="rp" style="padding:0 30px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFFFFF;border:2px solid #14120F;table-layout:fixed"><tr>' +
     '<td width="46%" valign="middle" align="center" style="padding:14px 4px 14px 14px"><a href="' + enlace + '"><img src="' + SITIO + '/assets/email/semana-' + o.foto + '.jpg" alt="' + o.nombre + '" width="230" style="display:block;width:100%;max-width:230px;height:auto;border:0;margin:0 auto"></a></td>' +
-    '<td width="54%" height="272" valign="middle" style="height:272px;padding:18px 16px 18px 10px;font-family:' + FUENTE_CORREO + ';color:#14120F">' +
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 10px"><tr><td align="center" bgcolor="#D8F24C" width="34" height="34" style="background-color:#D8F24C;border:2px solid #14120F;width:34px;height:34px;font-family:' + FUENTE_TITULO + ';font-size:19px;line-height:1;color:#14120F">' + (k + 1) + '</td></tr></table>' +
+    '<td width="54%" height="300" valign="middle" style="height:300px;padding:18px 16px 18px 10px;font-family:' + FUENTE_CORREO + ';color:#14120F">' +
+    '<img src="' + SITIO + '/assets/email/semana-logo-' + o.marca.toLowerCase() + '.png" alt="' + o.marca + '" width="84" height="48" style="display:block;width:84px;height:48px;border:0;margin:0 0 10px">' +
     '<h2 class="sem" style="margin:0 0 8px;font-family:' + FUENTE_TITULO + ';font-weight:400;font-size:25px;line-height:1.15;letter-spacing:.03em;text-transform:uppercase;color:#14120F">' + o.nombre + '</h2>' +
     '<p style="margin:0 0 8px;font-size:15px;line-height:1.4;color:#222222">' + o.frase + '</p><p style="margin:0 0 14px;font-size:13px;line-height:1.45;color:#555555">' + o.sabores + '</p>' +
-    '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#14120F" style="background-color:#14120F"><a href="' + enlace + '" style="display:inline-block;padding:14px 16px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FFFFFF;text-decoration:none;white-space:nowrap">' + o.boton + '</a></td></tr></table></td></tr></table></td></tr>';
+    '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#14120F" style="background-color:#14120F"><a href="' + enlace + '" style="display:inline-block;padding:14px 16px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FFFFFF;text-decoration:none;white-space:nowrap">Haz click aquí</a></td></tr></table></td></tr></table></td></tr>';
 }
 function correoSemana(clave, prueba) {
   const baja = SITIO + '/api/suscripcion/baja?c=' + clave, tienda = enlaceSitio('/', 'productos_semana');
   const filas = filaLogo() + filaBandaTitulo('Lo más pedido en Apex', 'Los productos<br>de la semana') +
     '<tr><td style="padding:0;font-size:0;line-height:0"><a href="' + tienda + '"><img src="' + SITIO + '/assets/email/semana-foto.jpg" alt="Corredora en la montaña al atardecer" width="600" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
     '<tr><td class="rp" style="padding:26px 36px 20px;font-family:' + FUENTE_CORREO + ';font-size:16px;line-height:1.5;color:#222222">Esto es lo que más piden los deportistas de Apex. Elige el tuyo para tu próximo entrenamiento.</td></tr>' +
-    SEMANA.map(filaSemana).join('') +
+    SEMANA.map(function (o) { return filaSemana(o); }).join('') +
     '<tr><td class="rp" align="center" style="padding:14px 30px 12px">' + botonCorreo(tienda, 'Ver toda la tienda') + '</td></tr>' +
     '<tr><td class="rp" align="center" style="padding:4px 36px 30px;font-family:' + FUENTE_CORREO + ';font-size:13px;line-height:1.5;color:#555555">Despacho al instante en Caracas y por MRW o Zoom al resto del país.</td></tr>' + filaMarcas();
-  const html = correoMarco('Gomas, geles, barras e hidratante: lo que más piden en Apex.', filas, baja).replace('.h1{font-size:27px!important}', '.h1{font-size:30px!important}.sem{font-size:20px!important}');
+  const html = correoMarco('Gomitas, geles, barras y electrolitos: lo que más piden en Apex.', filas, baja).replace('.h1{font-size:27px!important}', '.h1{font-size:30px!important}.sem{font-size:20px!important}');
   const texto = 'Los productos de la semana\n\nEsto es lo que más piden los deportistas de Apex.\n\n' + SEMANA.map(function (o, k) { return (k + 1) + '. ' + o.nombre + ': ' + o.frase + '\n' + o.sabores + '\n' + enlaceSitio(o.ruta, 'productos_semana'); }).join('\n\n') +
     '\n\nToda la tienda: ' + tienda + '\n\n--\nRecibes este correo porque te suscribiste al newsletter de Apex. Darme de baja: ' + baja;
   return { asunto: (prueba ? '[PRUEBA] ' : '') + 'Los productos de la semana en Apex', html: html, texto: texto, baja: baja };
