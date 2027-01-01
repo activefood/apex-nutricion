@@ -687,7 +687,7 @@ const CORREOS_LUNES = {
   '2027-01-04': { nombre: 'Baja la app', tipo: 'app-2027-01-04', armar: correoApp, ruta: '/', aprobado: true },
   '2027-01-07': { nombre: 'SaltStick: el sabor va', tipo: 'saltstick-2027-01-07', armar: correoSaltstick, ruta: '/categoria.html', aprobado: true },
   // Los lunes va "Los productos de la semana": cada viernes se le propone al dueño el cambio de productos y diseño, y sale solo si lo aprueba.
-  '2027-01-11': { nombre: 'Los productos de la semana', tipo: 'semana-2027-01-11', armar: correoSemana, ruta: '/', aprobado: false }
+  '2027-01-11': { nombre: 'Los productos de la semana', tipo: 'semana-2027-01-11', armar: correoSemana, ruta: '/', aprobado: true }
 };
 async function enviarCorreoLunes(env, fecha) {
   try {
